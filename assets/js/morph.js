@@ -216,29 +216,39 @@ function setShape(name, instant){
         }
       }
     }
-    /* TEXT-AVOIDANCE for the hobby figures only: the
-       reader asked that NO particle of the cup, the
-       trail or the summit sit behind its paragraph. The
-       code symbol is DELIBERATELY exempt: it is a
-       background watermark that spans almost the full
-       screen behind the heading, lead and skill rows,
-       so pushing its targets out of the text blocks
-       would collapse it — readability there comes from
-       its dim alpha (0.35, set below), not from
-       avoidance. As a safety net behind the measured
-       zones (and behind the generic fallback when a
-       zone cannot be measured), every target that falls
-       inside the active screen's text blocks — the
-       hobby body, the headings, the lead — is pushed
-       out along its shortest exit to just outside the
+    /* TEXT-AVOIDANCE for the cup and the summit only:
+       the reader asked that NO particle of the cup or
+       the summit sit behind its paragraph. The trail
+       is DELIBERATELY exempt since ?v=49, like the
+       code symbol: its zone now runs behind the Lari
+       paragraph on purpose, so pushing its targets
+       out of the text block would shove the peak back
+       down and undo the enlargement — readability
+       there comes from the text halo in style.css
+       (#hobi h2, .hobby h3/p/.num/.tag2) and the
+       trail's thin sparse dots, not from avoidance.
+       The code symbol is exempt for the same reason
+       it always was: it is a background watermark
+       that spans almost the full screen behind the
+       heading, lead and skill rows, so pushing its
+       targets out of the text blocks would collapse
+       it — readability there comes from its dim alpha
+       (0.35, set below), not from avoidance. As a
+       safety net behind the measured zones (and
+       behind the generic fallback when a zone cannot
+       be measured), every target that falls inside
+       the active screen's text blocks — the hobby
+       body, the headings, the lead — is pushed out
+       along its shortest exit to just outside the
        block */
-    if (W >= 760 && (name==="cup" || name==="trail" || name==="peak")){
+    if (W >= 760 && (name==="cup" || name==="peak")){
       var secEl = document.querySelector(".screen.active");
       if (secEl){
         var textRects = [];
         var tEls = secEl.querySelectorAll(".hobby .body, h2, .lead");
         for (var te=0; te<tEls.length; te++){
-          /* HOBBY figures (cup, trail, peak): the clamp
+          /* HOBBY figures (cup, peak — the trail is
+             exempt since ?v=49): the clamp
              measures the same SETTLED rects the zone was
              fitted from (settledRectOf) — a live
              getBoundingClientRect at activation is

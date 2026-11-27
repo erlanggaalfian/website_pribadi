@@ -849,7 +849,11 @@ function draw(now){
        gold spine read as bold dotted strokes that hold
        the top-right of the screen, while the page
        interiors (sz 0.85) stay light cream paper */
-    var roleMul = p.role==="frame" ? 0.85 : (currentShape==="globe" ? 1.25 : (currentShape==="mesh" ? 1.35 : (currentShape==="bookopen" ? 1.28 : (currentShape==="network" ? 1.15 : (currentShape==="idcard" ? 1.12 : (currentShape==="trail" ? 1.30 : 1))))));
+    /* the trail's dots used to draw 1.30x, which made
+       its lines read chunky next to the thin </> (1.0);
+       since ?v=49 the trail draws at the same 1.0 as
+       the code symbol, so its thin outline stays thin */
+    var roleMul = p.role==="frame" ? 0.85 : (currentShape==="globe" ? 1.25 : (currentShape==="mesh" ? 1.35 : (currentShape==="bookopen" ? 1.28 : (currentShape==="network" ? 1.15 : (currentShape==="idcard" ? 1.12 : 1)))));
     ctx.globalAlpha = Math.min(1, alphaBase * (p.alphaMul||1) * p.fade * (p.morphAlpha===undefined?1:p.morphAlpha) * depthA * (1 + (p.near||0)*.45));
     ctx.fillStyle = p.c;
     var baseR = p.s*pulse*swell*shrink*roleMul*(p.depthS||1);

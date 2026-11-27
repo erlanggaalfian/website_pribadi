@@ -29,9 +29,13 @@
    the title and lead and in the strip right of the
    photo (see networkZones), never behind the photo,
    so the hubs and spokes read as a network in open space;
-   the coffee cup, the trail ridge and the summit sit in
-   the empty area below the hobby text, clear of both the
-   words and the photos; the code brackets on Keahlian
+   the coffee cup and the summit sit in the empty area
+   below the hobby text, clear of both the words and
+   the photos; the trail ridge is the exception among
+   the hobby figures (?v=49) — it fills a bigger zone
+   that runs behind the Lari paragraph itself, kept
+   readable by the text halo, and still never touches
+   a photo; the code brackets on Keahlian
    are the exception: they span almost the whole screen
    as a faint background watermark behind the heading,
    lead and skill rows (see shapeCodeTargets), dimmed
@@ -974,17 +978,19 @@ function trailPointAt(u){
    tall (flag included), and fitted whole into the
    zone by shapeTrailTargets, filling it edge to
    edge, left to right and top to bottom.
-   The trail is drawn THICKEST on purpose: most of
-   its dots sit tight on the path (the core) and the
-   rest form a soft shoulder band around the same
-   single path, so the route reads as one bold stroke
-   standing proud of the triangle outline behind it,
-   which is sampled lighter and crisper. Each element
-   is sampled with its own fixed share of the pool —
-   triangle, trail, flag, start ring — so every part
-   of the figure always earns enough dots to read,
-   and everything keeps the screen's green and
-   terracotta palette as before.
+   The triangle and the trail are drawn THIN on
+   purpose, like the </> symbol on Keahlian: ONE
+   narrow band of small dots hugging each line, no
+   wide shoulder band, so every stroke reads as a
+   thin line instead of a chunky outline (the dots
+   themselves are drawn smaller too, see the trail
+   roleMul in particles.js, which matches the code
+   symbol's). Each element is sampled with its own
+   fixed share of the pool — triangle, trail, flag,
+   start ring — so every part of the figure always
+   earns enough dots to read, and everything keeps
+   the screen's green and terracotta palette as
+   before.
    Every trail dot also carries its place along the
    path (fu, 0 at the foot, 1 at the summit): the
    draw loop streams the whole dotted route slowly
@@ -1067,24 +1073,24 @@ function shapeTrail(){
      trail, so the pool total is unchanged */
   var nMount = Math.round(COUNT*0.38);
   var nTrail = Math.max(0, COUNT - nMount - nFlag - nStart);
-  /* the silhouette: a crisp core on the outline plus
-     a narrow shoulder, so the triangle's edge reads
-     firm but stays lighter than the trail on it.
-     Every outline dot is then clamped into the
-     triangle, so the shoulder's wider jitter hugs
-     the slopes from inside instead of fuzzing out
-     past them */
-  var mCore = Math.round(nMount*0.75);
-  var mount = samplePaths(mountPaths, 0.9, mCore)
-    .concat(samplePaths(mountPaths, 3.4, Math.max(0, nMount - mCore)));
+  /* the silhouette: ONE thin line per edge, like the
+     </> strokes — a single narrow band hugging the
+     ideal triangle edges (jitter 1.0, so dots sit
+     within ~1 local unit of the edge), no wide
+     shoulder band any more. Every outline dot is
+     then clamped into the triangle, so the jitter
+     hugs the slopes from inside instead of fuzzing
+     out past them */
+  var mount = samplePaths(mountPaths, 1.0, nMount);
   mount.forEach(clampTri);
-  /* the trail: a tight core on the path plus a
-     shoulder band around the SAME single path — the
-     core spread evenly by arc length with a whisper
-     of jitter, the shoulder offset along the path's
-     own normal — so every trail dot belongs to the
-     one route, on the path or in its shoulder, never
-     scattered loose, and every one carries its fu */
+  /* the trail: the same thin treatment — a tight core
+     on the path plus a NARROW band around the SAME
+     single path, the core spread evenly by arc
+     length with a whisper of jitter, the band offset
+     along the path's own normal by only ~1.8 units —
+     so every trail dot belongs to the one route, on
+     the path or just beside it, never scattered
+     loose, and every one carries its fu */
   var tCore = Math.round(nTrail*0.70), trail = [], k, u, pp, tn;
   for (k=0;k<tCore;k++){
     u = (k + 0.5 + rand(-0.35, 0.35)) / tCore;
@@ -1095,7 +1101,7 @@ function shapeTrail(){
   for (k=tCore;k<nTrail;k++){
     u = Math.random();
     pp = atU(u); tn = tanU(u);
-    var off = gauss()*5.5, offT = gauss()*1.5;
+    var off = gauss()*1.8, offT = gauss()*1.5;
     trail.push({x:pp[0] - tn[1]*off + tn[0]*offT, y:pp[1] + tn[0]*off + tn[1]*offT, fu:u});
   }
   /* the trail's dots and the start ring are clamped
@@ -1149,23 +1155,35 @@ function shapeTrailTargets(){
      small hook the reader kept flagging */
   var br = settledRectOf(body);
   if (br.width < 40) return null;
-  /* the empty zone under the Lari text, filling the
-     whole open space: horizontally from the text's own
-     left edge to just left of the run photos, and
-     vertically from 14px below the text block down to
-     72px above the stage's bottom edge, still clear of
-     the deck controls. The wide, low path fills that
-     whole zone, big and bold — it can never sit behind
-     the paragraph (it starts below its last line) or
-     behind a photo (it ends before the first photo's
-     left edge) */
+  /* the zone the trail fills (?v=49): BIG, and
+     allowed BEHIND the Lari text now — the old zone
+     stopped 14px below the text block, which capped
+     the figure small; the new zone starts 32px ABOVE
+     the text block's top edge, so the peak and the
+     upper slopes rise behind the paragraph itself,
+     and it reaches 120px left of the text's own left
+     edge into the screen's empty left gutter (never
+     past 24px from the screen edge), so the figure
+     grows wide as well as tall. It still ends 24px
+     before the first photo's left edge and 72px
+     above the stage's bottom edge, still clear of
+     the deck controls — and the photo clamp in
+     morph.js (14px) still keeps every dot out from
+     behind a photo. The text stays readable behind
+     the figure: the words sit above the canvas and
+     already carry the soft dark halo in style.css
+     (#hobi h2, .hobby h3/p/.num/.tag2), the same
+     halo that keeps the Kopi cup readable where it
+     passes behind its own text, and the trail's
+     dots are thin and sparse, so no line of text is
+     ever covered solid */
   var x1 = br.right;
   var fig = sec.querySelector(".hobby figure");
   if (fig){
     var pr = settledRectOf(fig);
     if (pr.width >= 40) x1 = pr.left - 24;
   }
-  var zone = { x0: br.left, x1: x1, y0: br.bottom + 14, y1: H - 72 };
+  var zone = { x0: Math.max(24, br.left - 120), x1: x1, y0: br.top - 32, y1: H - 72 };
   if (zone.x1 - zone.x0 < 260 || zone.y1 - zone.y0 < 150) return null;
   var fitted = fitIntoZone(shapeTrail(), zone, 6);
   /* publish the fitted trail line and the figure's
