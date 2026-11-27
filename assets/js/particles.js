@@ -678,6 +678,20 @@ function draw(now){
        dots are excluded from the web altogether below:
        smoke is not stitched to the rim. */
     var isCup = currentShape==="cup";
+    /* HIKING: the summit's link web is SHORT and FINE
+       like the cup's (17px, 0.8px, strength 0.45) — it
+       used to fall through to the default branch (50px
+       reach, 1.6px, full strength), and at that reach
+       the web stitched the dense old fill and the
+       snow-cap clusters into long chords all over the
+       range, the tangle the reader kept flagging,
+       including strands that ran off the right summit.
+       At 17px a link can only join two dots sitting
+       side by side on the same stroke — the skyline, a
+       cap edge, a facet, a ridge line — so the range
+       reads as clean connected linework instead of a
+       knotted web. No other screen's web changes. */
+    var isPeak = currentShape==="peak";
     var isGlobeBook = currentShape==="globe" || isBook;
     /* the globe's reach is SHORTER than it was (38, was
        50): in the dense stacks where its layers overlap,
@@ -685,9 +699,9 @@ function draw(now){
        of lines; at 38 the web still joins neighbours
        along the coastlines and the graticule, but a
        dense patch no longer reads as one tangled blob */
-    var LD = isCard ? 15 : (isNetwork ? 38 : (isBook ? 19 : (isGlobeBook ? 38 : (isMesh ? 46 : (isTrail ? 14 : (isCup ? 17 : (W<680 ? 44 : 50))))))), LD2 = LD*LD, j, q, ldx, ldy, ld2;
-    ctx.lineWidth = isCard ? 0.7 : (isCup ? 0.8 : (isTrail ? 0.9 : (isNetwork ? 1.15 : (isBook ? 1.35 : (isGlobeBook ? 1.6 : (isMesh ? 2.0 : 1.6))))));
-    var linkMul = isCard ? 0.35 : (isCup ? 0.45 : (isTrail ? 0.38 : (isNetwork ? 0.78 : (isBook ? 0.70 : (isGlobeBook ? 0.85 : 1)))));
+    var LD = isCard ? 15 : (isNetwork ? 38 : (isBook ? 19 : (isGlobeBook ? 38 : (isMesh ? 46 : (isTrail ? 14 : ((isCup || isPeak) ? 17 : (W<680 ? 44 : 50))))))), LD2 = LD*LD, j, q, ldx, ldy, ld2;
+    ctx.lineWidth = isCard ? 0.7 : ((isCup || isPeak) ? 0.8 : (isTrail ? 0.9 : (isNetwork ? 1.15 : (isBook ? 1.35 : (isGlobeBook ? 1.6 : (isMesh ? 2.0 : 1.6))))));
+    var linkMul = isCard ? 0.35 : ((isCup || isPeak) ? 0.45 : (isTrail ? 0.38 : (isNetwork ? 0.78 : (isBook ? 0.70 : (isGlobeBook ? 0.85 : 1)))));
     /* HERO GLOBE: its connecting lines used to be drawn at
        the shared faint strength and all but vanished
        against the dark stage. On the globe only, the link
