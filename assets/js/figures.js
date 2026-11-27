@@ -829,15 +829,23 @@ function fitIntoZone(pts, zone, pad){
 /* the empty zone under a hobby screen's text block: from
    the text's own left edge to just left of its photo, and
    from just below the text block down to above the deck
-   controls. Measured live from the text and photo rects,
-   the same technique as networkZones. Because setShape
-   runs while the screen's entrance transform may still
-   inflate measured tops/bottoms by up to ~56px, a text
-   bottom measured high only ever makes the real gap
-   LARGER once the screen settles — the figure can never
-   drift up onto the paragraph. Returns null on phones
-   or when the zone is too small, and the generic fitted
-   watermark applies there as before. */
+   controls. Measured from SETTLED layout rects
+   (settledRectOf), never from getBoundingClientRect —
+   exactly like shapeTrailTargets for Lari (?v=37):
+   at setShape time the screen's entrance transform
+   (translateY 56px) and the text block's own rise
+   animation (46px) still inflate the live rect by
+   ~100px, so a live bottom starts the zone ~100px too
+   low, cuts ~100px off its height, and the fitted
+   figure comes out small and low — and different on
+   refresh (transforms still running) than on scroll
+   (screen already settled). The photo rect comes from
+   settledRectOf(fig) too: the hobby figures carry no
+   figcaption, so it is the same box visibleRect used
+   to return, minus the transform inflation. Returns
+   null on phones or when the zone is too small, and
+   the generic fitted watermark applies there as
+   before. */
 function hobbyZone(secId){
   if (W < 760) return null;
   var sec = document.getElementById(secId);
@@ -845,8 +853,8 @@ function hobbyZone(secId){
   var body = sec.querySelector(".hobby .body");
   var fig = sec.querySelector(".hobby figure");
   if (!body || !fig) return null;
-  var br = body.getBoundingClientRect();
-  var pr = visibleRect(fig.querySelector("img") || fig);
+  var br = settledRectOf(body);
+  var pr = settledRectOf(fig);
   if (br.width < 40 || pr.width < 40) return null;
   var zone = { x0: br.left, x1: pr.left - 24, y0: br.bottom + 22, y1: H - 80 };
   /* the old 210px minimum height made this zone fail on
@@ -1093,9 +1101,11 @@ function shapeTrail(){
    transform (translateY 56px) and the text block's own
    rise animation (46px) still inflate it by ~100px —
    while offset values are pure layout and never move.
-   Used ONLY by the Lari trail: its zone below and its
-   text-avoidance clamp in morph.js both measure through
-   this helper, so they agree on the same settled layout */
+   Used by the Lari trail, by hobbyZone (Kopi cup and
+   Hiking summit), and by the text-avoidance clamp in
+   morph.js for cup/trail/peak: zone and clamp both
+   measure through this helper, so they agree on the
+   same settled layout */
 function settledRectOf(el){
   var sec = el.closest ? el.closest(".screen") : null;
   var deckEl = document.getElementById("deck");

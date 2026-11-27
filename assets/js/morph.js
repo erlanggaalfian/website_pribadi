@@ -231,14 +231,17 @@ function setShape(name, instant){
         var textRects = [];
         var tEls = secEl.querySelectorAll(name==="code" ? ".lead, .skill-list" : ".hobby .body, h2, .lead");
         for (var te=0; te<tEls.length; te++){
-          /* LARI only: the trail's clamp measures the
-             same SETTLED rects its zone was fitted from
-             (settledRectOf) — a live getBoundingClientRect
-             at activation is inflated ~100px by the
-             entrance transforms and would shove the
-             trail's top traverse down onto the line the
-             inflated block bottom pretends to end at */
-          var tr = (name==="trail" && typeof settledRectOf==="function") ? settledRectOf(tEls[te]) : tEls[te].getBoundingClientRect();
+          /* HOBBY figures (cup, trail, peak): the clamp
+             measures the same SETTLED rects the zone was
+             fitted from (settledRectOf) — a live
+             getBoundingClientRect at activation is
+             inflated ~100px by the entrance transforms
+             and would shove the figure's top down onto
+             the line the inflated block bottom pretends
+             to end at. The code bracket keeps the live
+             rect: its screen has no hobby entrance
+             inflation to correct for */
+          var tr = ((name==="trail" || name==="peak" || name==="cup") && typeof settledRectOf==="function") ? settledRectOf(tEls[te]) : tEls[te].getBoundingClientRect();
           if (tr.width >= 40 && tr.height >= 20) textRects.push(tr);
         }
         var TM = 12;
