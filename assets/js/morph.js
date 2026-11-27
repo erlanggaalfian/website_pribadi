@@ -294,31 +294,38 @@ function setShape(name, instant){
      carry colours baked per model point. */
   var figAssign = null;
   if (figTargets.length && name!=="globe" && name!=="bookopen" && name!=="idcard"){
-    /* LARI ONLY — MATCHED TARGET COUNT: the trail's
-       targets are generated at the full pool COUNT,
-       but the figure only ever gets COUNT minus the
-       photo frames' share of slots. The greedy
-       nearest-first matching below then claimed only
-       the targets nearest the previous screen's
-       figure and left the far traverses unclaimed —
-       they surfaced as a few scattered dots trailing
-       below the one dense stretch of path, and the
-       trail read as a small hook instead of one full
-       zigzag. Trimming the target list EVENLY (a
+    /* ALL FLAT FIGURES — MATCHED TARGET COUNT (was
+       Lari-only in ?v=37, generalised in ?v=48): every
+       flat figure's targets are generated at the full
+       pool COUNT, but the figure only ever gets COUNT
+       minus the photo frames' share of slots. The
+       greedy nearest-first matching below then claimed
+       only the targets nearest the previous screen's
+       figure and left the far targets unclaimed, so
+       which part of the figure vanished depended on
+       the direction of entry — on Hiking the left peak
+       and the base line came and went at random, and
+       the same overflow sat in the cup and every other
+       flat figure. Trimming the target list EVENLY (a
        stride over the randomly ordered samples, which
        keeps the core/shoulder mix and the density
-       along the whole path) down to exactly the
-       number of figure slots means every target is
-       claimed exactly once, so the whole path renders
-       at one even thickness, start to flag. No other
-       screen's targets are touched. */
-    if (name==="trail"){
-      var figSlots = COUNT - framePlan.length;
-      if (figSlots > 40 && figTargets.length > figSlots){
-        var tStride = figTargets.length / figSlots, tSub = [];
-        for (var tsi=0; tsi<figSlots; tsi++) tSub.push(figTargets[Math.floor(tsi*tStride)]);
-        figTargets = tSub;
-      }
+       along the whole figure) down to exactly the
+       number of figure slots means every remaining
+       target is claimed exactly once, so the whole
+       figure renders complete at one even thickness.
+       This block only runs when figTargets is
+       non-empty — exactly the flat figures on the
+       greedy path. The 3D figures (globe, bookopen,
+       idcard, and the network and cup models) leave
+       figTargets empty and keep their index/stride
+       assignment elsewhere, so they are untouched.
+       The trail's trim is byte-for-byte the stride it
+       always had; only its reach is wider now. */
+    var figSlots = COUNT - framePlan.length;
+    if (figSlots > 40 && figTargets.length > figSlots){
+      var tStride = figTargets.length / figSlots, tSub = [];
+      for (var tsi=0; tsi<figSlots; tsi++) tSub.push(figTargets[Math.floor(tsi*tStride)]);
+      figTargets = tSub;
     }
     figAssign = {};
     var usedT = {}, survSlots = [], bornSlots = [];
