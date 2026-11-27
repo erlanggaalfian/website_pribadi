@@ -228,10 +228,14 @@ function fitTargets(pts, name){
     else if (name==="peak"){ cx = W*0.25; cy = H*0.74; }
     else if (name==="code"){ /* fallback only (the live
        pose comes from shapeCodeTargets): the same
-       full-screen background watermark, centred, so a
-       fallback never drops the brackets back into a
-       small top-right box */
-      tw = W*0.94; th = H*0.88; cx = W/2; cy = H*0.50; }
+       top background watermark as shapeCodeTargets
+       (?v=47 zone: x 27.5%..100%, y 0..70%, centre
+       63.75% wide, 35% high), so a fallback never
+       drops the brackets back into a centred
+       full-screen box. The cy clamp below may nudge
+       the centre a little lower on wide screens,
+       still in the top area. */
+      tw = W*0.72; th = H*0.68; cx = W*0.6375; cy = H*0.35; }
     else { cx = W/2; cy = H*0.48; }
     cx = Math.max(SG/2 + 6, Math.min(W - SG/2 - 6, cx));
     cy = Math.max(SG/2 + 6, Math.min(H - SG/2 - 6, cy));
@@ -1387,18 +1391,20 @@ function shapePeakTargets(){
    parallel companion 32 units out, the same bold
    treatment the old single ">" wore) so the symbol
    reads big and firm instead of small and thin.
-   shapeCodeTargets fits it whole into a zone spanning
-   almost the full screen as a BACKGROUND watermark
-   behind the heading, lead and skill rows — the "<"
-   tip lands near the title / left skill rows, the "/"
-   sits in the middle, the ">" lands where the old
-   figure stood on the right — and morph.js draws it
-   dim (alphaMul 0.35) so the text stays clearly
+   shapeCodeTargets fits it whole into a TOP zone as a
+   BACKGROUND watermark behind the heading, lead and
+   skill rows — the "<" tip lands near the title /
+   left skill rows, the "/" sits in the middle, the
+   ">" lands near the right edge — and morph.js draws
+   it dim (alphaMul 0.35) so the text stays clearly
    readable. No tip crosses the screen edge: the zone
-   itself is inset from the viewport and fitIntoZone
-   pads it a further 10px. Particle count is
-   unchanged: samplePaths defaults to COUNT, which
-   setShape sets from FIG_NEED.code (300 desktop) */
+   runs to the right edge but fitIntoZone pads it a
+   further 10px, and the companion stroke (32 local
+   units past each main tip) is what sets the fitted
+   box, so the main tips stop just inside the screen.
+   Particle count is unchanged: samplePaths defaults
+   to COUNT, which setShape sets from FIG_NEED.code
+   (300 desktop) */
 function shapeCode(){
   var paths=[
     /* "<" — tip pointing left, arms to the right */
@@ -1416,16 +1422,29 @@ function shapeCode(){
 function shapeCodeTargets(){
   var sec = document.getElementById("keahlian");
   if (!sec) return null;
-  /* full-screen background zone, inset from the
-     viewport on all four sides: almost the whole
-     screen, behind the text (the particle canvas
+  /* TOP background zone (?v=47, from the user's red
+     sketch on a 1919x945 screenshot): the symbol
+     sits in the TOP of the screen, not centred —
+     zone x 27.5%..100% of the width, y 0..70% of
+     the height, so its centre is at 63.75% wide,
+     35% high. The zone's left edge is at 27.5%,
+     not 30%, because the companion stroke sticks
+     32 local units past each main tip: with the
+     fit that puts the "<" main tip at ~30.3% wide
+     and the ">" main tip at ~97.2% wide, while the
+     fitted box itself (companion tips included)
+     stays inside the screen, x ~28%..99.5% and
+     y ~1%..69% at 1919x945. The "<" arms reaching
+     ~50% wide, close to the "/" in the middle, are
+     the sketch as drawn — not re-centred for
+     symmetry. Behind the text (the particle canvas
      sits under .inner, and morph.js skips the
      text-avoidance clamp for "code", so the symbol
      is allowed to sit behind the heading, lead and
      skill rows — dimmed, never covering them).
      No DOM rect is measured, so entrance transforms
      cannot shrink or shift the zone. */
-  var zone = { x0: 20, x1: W - 20, y0: 12, y1: H - 12 };
+  var zone = { x0: W * 0.275, x1: W, y0: 0, y1: H * 0.70 };
   if (zone.x1 - zone.x0 < 260 || zone.y1 - zone.y0 < 140) return null;
   return fitIntoZone(shapeCode(), zone, 10);
 }
