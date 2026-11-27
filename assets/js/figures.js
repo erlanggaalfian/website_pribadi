@@ -1175,34 +1175,91 @@ function shapeTrailTargets(){
   }
   return fitted;
 }
-/* HIKING: a MOUNTAIN, drawn in local coordinates (600
-   wide, 320 tall) and fitted whole into the measured
-   empty zone below the Hiking text by shapePeakTargets,
-   big enough to fill that zone — nearly half the page.
-   The shape is unmistakable: one dominant summit with a
-   SHARP triangular peak, two straight firm slopes down
-   to a flat base line, a zigzag snow cap under the peak,
-   two ridge lines running down from the peak inside the
-   slopes, and a second, smaller peak standing behind on
-   the right — never the low slanted ridge it was before */
+/* HIKING: a MOUNTAIN RANGE, drawn in local coordinates
+   (600 wide, 290 tall) and fitted whole into the
+   measured empty zone below the Hiking text by
+   shapePeakTargets, big enough to fill that zone. The
+   shape is unmistakable: THREE summits joined into ONE
+   range — the main peak, tallest and largest, in the
+   centre, a smaller peak on each side, valleys dipping
+   between them, all sharing ONE skyline and ONE flat
+   base, so it reads as a single mountain range, never
+   three separate triangles. A zigzag snow cap sits
+   under the main peak, a darker back ridge runs lower
+   INSIDE the silhouette for depth, and one inner ridge
+   line falls down the main peak's right slope */
 function shapePeak(){
-  /* ONE clean mountain only: a sharp triangular peak,
-     two straight firm slopes, one flat base, a zigzag
-     snow cap band under the peak, and ONE ridge line
-     that falls from the peak FOLLOWING the right slope
-     inside it. No second peak, no crossing ridge, no
-     separate ridge on the left, no stray clumps */
-  var paths=[
-    {pts:[[-290,140],[-20,-150],[250,140],[-290,140]], w:3.0},
-    {pts:[[-300,140],[300,140]], w:1.1},
-    /* snow cap: a zigzag band stretched between the
-       two slopes just under the peak */
-    {pts:[[-94,-70],[-74,-50],[-54,-70],[-34,-50],[-14,-70],[6,-50],[26,-70],[54,-70]], w:1.05},
-    /* the single ridge, inside and parallel to the
-       right slope, never crossing the outline */
-    {pts:[[-20,-150],[30,-56],[80,38]], w:0.8}
+  /* the ONE skyline of the whole range: a single closed
+     polyline — left foot, left peak, valley, main peak,
+     valley, right peak, right foot — closed along the
+     flat base. Because x increases monotonically along
+     it, the skyline is a function y_top(x): exactly one
+     top edge for every x, which is what makes the hard
+     containment below a simple clamp */
+  var SKY=[[-300,140],[-195,-30],[-105,55],[0,-150],[105,55],[195,-30],[300,140]];
+  var edgePaths=[
+    {pts:SKY.concat([SKY[0]]), w:3.0},
+    {pts:[[-300,140],[300,140]], w:1.1}
   ];
-  return samplePaths(paths, 1.0);
+  /* the back ridge: a SECOND, lower skyline nested
+     INSIDE the silhouette (never outside it), pinned to
+     a dark green so the range gains depth — the far
+     ridge standing behind the front one */
+  var backPaths=[
+    {pts:[[-260,140],[-195,-10],[-105,70],[0,-120],[105,70],[195,-10],[260,140]], w:1.0, c:"#4a6b2f"}
+  ];
+  /* snow cap: a zigzag band stretched between the main
+     peak's two slopes just under the summit, its teeth
+     dipping to y=-52, pinned to warm cream */
+  var snowPaths=[
+    {pts:[[-41,-70],[-31,-52],[-21,-70],[-10,-52],[0,-70],[10,-52],[21,-70],[31,-52],[41,-70]], w:1.05, c:"#fef3d8"}
+  ];
+  /* the single inner ridge, falling from the main peak
+     down its right slope, inside the silhouette */
+  var ridgePaths=[
+    {pts:[[0,-150],[40,-60],[75,40]], w:0.8}
+  ];
+  /* hard containment, the clampRange twin of shapeTrail's
+     clampTri: clamp x into the frame, find the skyline's
+     y_top at that x by linear interpolation on the
+     segment that holds it, then clamp y into
+     [y_top(x), 140] — so sampling jitter can never leave
+     a dot outside the range, whatever group it came from */
+  function yTop(x){
+    for (var s=0;s<SKY.length-1;s++){
+      var x1=SKY[s][0], y1=SKY[s][1], x2=SKY[s+1][0], y2=SKY[s+1][1];
+      if (x>=x1 && x<=x2) return y1 + (y2-y1)*((x-x1)/(x2-x1));
+    }
+    return 140;
+  }
+  function clampRange(p){
+    if (p.x < -300) p.x = -300;
+    if (p.x > 300) p.x = 300;
+    var yt = yTop(p.x);
+    if (p.y < yt) p.y = yt;
+    if (p.y > 140) p.y = 140;
+    return p;
+  }
+  /* fixed shares of the same COUNT pool as before: the
+     skyline about 65% (a crisp core plus a narrow
+     shoulder, like the trail figure), the back ridge
+     about 15%, the snow cap about 12%, the inner ridge
+     the rest (about 8%) — the total stays exactly COUNT */
+  var nEdge = Math.round(COUNT*0.65);
+  var nBack = Math.round(COUNT*0.15);
+  var nSnow = Math.round(COUNT*0.12);
+  var nRidge = Math.max(0, COUNT - nEdge - nBack - nSnow);
+  var eCore = Math.round(nEdge*0.75);
+  var edge = samplePaths(edgePaths, 0.9, eCore)
+    .concat(samplePaths(edgePaths, 3.4, Math.max(0, nEdge - eCore)));
+  edge.forEach(clampRange);
+  var back = samplePaths(backPaths, 1.0, nBack);
+  back.forEach(clampRange);
+  var snow = samplePaths(snowPaths, 1.0, nSnow);
+  snow.forEach(clampRange);
+  var ridge = samplePaths(ridgePaths, 1.0, nRidge);
+  ridge.forEach(clampRange);
+  return edge.concat(back, snow, ridge);
 }
 function shapePeakTargets(){
   var zone = hobbyZone("hobi-hiking");
