@@ -1175,49 +1175,71 @@ function shapeTrailTargets(){
   }
   return fitted;
 }
-/* HIKING: a MOUNTAIN RANGE, drawn in local coordinates
-   (600 wide, 290 tall) and fitted whole into the
-   measured empty zone below the Hiking text by
-   shapePeakTargets, big enough to fill that zone. The
-   shape is unmistakable: THREE summits joined into ONE
-   range — the main peak, tallest and largest, in the
-   centre, a smaller peak on each side, valleys dipping
-   between them, all sharing ONE skyline and ONE flat
-   base, so it reads as a single mountain range, never
-   three separate triangles. A zigzag snow cap sits
-   under the main peak, a darker back ridge runs lower
-   INSIDE the silhouette for depth, and one inner ridge
-   line falls down the main peak's right slope */
+/* HIKING: a MOUNTAIN RANGE rebuilt from the classic
+   logo reference the reader sent: a black range
+   silhouette on white, with white facet shapes cutting
+   into it. Drawn in local coordinates (600 wide, 290
+   tall) and fitted whole into the measured empty zone
+   below the Hiking text by shapePeakTargets, big
+   enough to fill that zone. THREE sharp summits with
+   straight, steep slopes — the main peak tallest in
+   the centre, a lower peak on each side, valleys
+   dipping between them, all sharing ONE skyline and
+   ONE flat base, so it reads as a single thick, firm
+   range, never three separate triangles. Adapted to
+   the dark theme: the silhouette is FILLED with deep
+   green near-black dots, the facets that cut into it
+   are FILLED bright warm cream (#fef3d8) — a jagged
+   snow cap under each peak plus angular rock-face
+   diamonds on the slopes, like the reference — and
+   terracotta ridge lines run between them, so the
+   range still reads clearly on the dark screen */
 function shapePeak(){
-  /* the ONE skyline of the whole range: a single closed
+  /* the ONE skyline of the whole range: a single
      polyline — left foot, left peak, valley, main peak,
      valley, right peak, right foot — closed along the
-     flat base. Because x increases monotonically along
-     it, the skyline is a function y_top(x): exactly one
-     top edge for every x, which is what makes the hard
-     containment below a simple clamp */
-  var SKY=[[-300,140],[-195,-30],[-105,55],[0,-150],[105,55],[195,-30],[300,140]];
+     flat base. Steeper than before: every slope is one
+     straight segment, the outer slopes rise 210 over a
+     run of 100 and the main slopes 195 over 110, so
+     every summit is a sharp point. Because x increases
+     monotonically along it, the skyline is a function
+     y_top(x): exactly one top edge for every x, which
+     is what makes the hard containment below a simple
+     clamp */
+  var SKY=[[-300,140],[-200,-70],[-110,45],[0,-150],[110,45],[200,-70],[300,140]];
   var edgePaths=[
     {pts:SKY.concat([SKY[0]]), w:3.0},
     {pts:[[-300,140],[300,140]], w:1.1}
   ];
-  /* the back ridge: a SECOND, lower skyline nested
-     INSIDE the silhouette (never outside it), pinned to
-     a dark green so the range gains depth — the far
-     ridge standing behind the front one */
-  var backPaths=[
-    {pts:[[-260,140],[-195,-10],[-105,70],[0,-120],[105,70],[195,-10],[260,140]], w:1.0, c:"#4a6b2f"}
+  /* snow caps: FILLED jagged caps under all three
+     peaks, not a zigzag line — each one a polygon with
+     the summit as its tip and a toothed lower edge, so
+     the cream reads as snow sitting on the peak, as in
+     the reference. Every vertex was checked against
+     yTop below: each cap stays inside its own slopes */
+  var SNOW=[
+    [[0,-150],[-42,-72],[-28,-94],[-12,-70],[0,-90],[12,-70],[28,-94],[42,-72]],
+    [[-200,-70],[-222,-20],[-212,-40],[-200,-54],[-188,-40],[-178,-20]],
+    [[200,-70],[178,-20],[188,-40],[200,-54],[212,-40],[222,-20]]
   ];
-  /* snow cap: a zigzag band stretched between the main
-     peak's two slopes just under the summit, its teeth
-     dipping to y=-52, pinned to warm cream */
-  var snowPaths=[
-    {pts:[[-41,-70],[-31,-52],[-21,-70],[-10,-52],[0,-70],[10,-52],[21,-70],[31,-52],[41,-70]], w:1.05, c:"#fef3d8"}
+  /* rock faces: FILLED angular cream diamonds cutting
+     into the silhouette on the slopes, the white facet
+     shapes of the reference — one on each side of the
+     main peak, one on each side peak, all strictly
+     inside the skyline */
+  var FACETS=[
+    [[-62,-30],[-34,6],[-52,52],[-80,20]],
+    [[62,-30],[80,20],[52,52],[34,6]],
+    [[-186,-28],[-158,2],[-172,38],[-196,12]],
+    [[186,-28],[196,12],[172,38],[158,2]]
   ];
-  /* the single inner ridge, falling from the main peak
-     down its right slope, inside the silhouette */
+  /* terracotta accents kept between the cream facets:
+     ridge lines falling from the main peak and out of
+     the two valleys, pinned to terracotta */
   var ridgePaths=[
-    {pts:[[0,-150],[40,-60],[75,40]], w:0.8}
+    {pts:[[0,-150],[38,-62],[72,38]], w:0.8, c:"#ff6b35"},
+    {pts:[[-110,45],[-78,78],[-48,110]], w:0.8, c:"#e64a19"},
+    {pts:[[110,45],[78,78],[48,110]], w:0.8, c:"#e64a19"}
   ];
   /* hard containment, the clampRange twin of shapeTrail's
      clampTri: clamp x into the frame, find the skyline's
@@ -1240,26 +1262,83 @@ function shapePeak(){
     if (p.y > 140) p.y = 140;
     return p;
   }
-  /* fixed shares of the same COUNT pool as before: the
-     skyline about 65% (a crisp core plus a narrow
-     shoulder, like the trail figure), the back ridge
-     about 15%, the snow cap about 12%, the inner ridge
-     the rest (about 8%) — the total stays exactly COUNT */
-  var nEdge = Math.round(COUNT*0.65);
-  var nBack = Math.round(COUNT*0.15);
-  var nSnow = Math.round(COUNT*0.12);
-  var nRidge = Math.max(0, COUNT - nEdge - nBack - nSnow);
+  /* point-in-polygon (ray casting) and a filled-polygon
+     sampler: rejection sampling inside the polygon's
+     bounding box, keeping only points inside it, so a
+     cap, a rock face, or the whole silhouette fills as
+     a solid mass of dots instead of a traced outline.
+     Every sampled point still passes clampRange, so
+     jitter can never push a dot outside the skyline */
+  function inPoly(poly, x, y){
+    var inside = false, i, j;
+    for (i=0, j=poly.length-1; i<poly.length; j=i++){
+      var xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
+      if (((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function sampleFill(poly, n, colour){
+    var minx=1e9, miny=1e9, maxx=-1e9, maxy=-1e9, i;
+    for (i=0;i<poly.length;i++){
+      if (poly[i][0]<minx) minx=poly[i][0];
+      if (poly[i][0]>maxx) maxx=poly[i][0];
+      if (poly[i][1]<miny) miny=poly[i][1];
+      if (poly[i][1]>maxy) maxy=poly[i][1];
+    }
+    var out=[], tries=0;
+    while (out.length<n && tries<n*60){
+      tries++;
+      var p={x:minx+Math.random()*(maxx-minx), y:miny+Math.random()*(maxy-miny)};
+      if (!inPoly(poly, p.x, p.y)) continue;
+      p.x+=gauss()*0.9; p.y+=gauss()*0.9;
+      clampRange(p);
+      if (colour) p.c=colour;
+      out.push(p);
+    }
+    /* a thin facet must never come back short: top up
+       from its own centroid, which is inside it by
+       construction for these convex-ish shapes */
+    var cx=0, cy=0;
+    for (i=0;i<poly.length;i++){ cx+=poly[i][0]; cy+=poly[i][1]; }
+    cx/=poly.length; cy/=poly.length;
+    while (out.length<n){
+      var q={x:cx+gauss()*2, y:cy+gauss()*2};
+      clampRange(q);
+      if (colour) q.c=colour;
+      out.push(q);
+    }
+    return out;
+  }
+  /* fixed shares of the same COUNT pool: the skyline
+     32% (a crisp core plus a narrow shoulder, like the
+     trail figure), the deep-green silhouette fill 38%,
+     the cream snow caps 14%, the cream rock faces 10%,
+     the terracotta ridges the rest (6%) — the total
+     stays exactly COUNT (750) */
+  var nEdge = Math.round(COUNT*0.32);
+  var nFill = Math.round(COUNT*0.38);
+  var nSnow = Math.round(COUNT*0.14);
+  var nFacet = Math.round(COUNT*0.10);
+  var nRidge = Math.max(0, COUNT - nEdge - nFill - nSnow - nFacet);
   var eCore = Math.round(nEdge*0.75);
   var edge = samplePaths(edgePaths, 0.9, eCore)
     .concat(samplePaths(edgePaths, 3.4, Math.max(0, nEdge - eCore)));
   edge.forEach(clampRange);
-  var back = samplePaths(backPaths, 1.0, nBack);
-  back.forEach(clampRange);
-  var snow = samplePaths(snowPaths, 1.0, nSnow);
-  snow.forEach(clampRange);
+  /* the silhouette fill: the whole SKY polygon filled
+     with deep green near-black (#1e4024), so the range
+     is a solid mass, as in the reference logo */
+  var fill = sampleFill(SKY, nFill, "#1e4024");
+  var snow = [];
+  SNOW.forEach(function(cap, ci){
+    snow = snow.concat(sampleFill(cap, Math.round(nSnow/SNOW.length) + (ci===0 ? nSnow - Math.round(nSnow/SNOW.length)*SNOW.length : 0), "#fef3d8"));
+  });
+  var facet = [];
+  FACETS.forEach(function(f, fi){
+    facet = facet.concat(sampleFill(f, Math.round(nFacet/FACETS.length) + (fi===0 ? nFacet - Math.round(nFacet/FACETS.length)*FACETS.length : 0), "#fef3d8"));
+  });
   var ridge = samplePaths(ridgePaths, 1.0, nRidge);
   ridge.forEach(clampRange);
-  return edge.concat(back, snow, ridge);
+  return edge.concat(fill, snow, facet, ridge);
 }
 function shapePeakTargets(){
   var zone = hobbyZone("hobi-hiking");
