@@ -449,10 +449,10 @@ function draw(now){
          both, so the body shading is unchanged */
       if (p.u3.steam){
         /* STEAM IS NOT SHADED LIKE THE BODY: a plume dot
-           keeps its full cream brightness at every depth
+           keeps its full gold brightness at every depth
            (only its own rise envelope fades it), so the
            three plumes stand out pale against the dark
-           stage instead of dimming into the brown body
+           stage instead of dimming into the terracotta body
            the way they did when they shared the body's
            depth ramp — that dimming, plus the old 50px
            link web stitching the plumes to the rim, is
@@ -596,123 +596,29 @@ function draw(now){
     }
     p.rx += p.ox; p.ry += p.oy;
   }
-  /* link web: only FIGURE neighbours are joined, by short
+  /* link web: FIGURE neighbours are joined by short
      fine lines, so the traced shape reads as one connected
-     constellation. Frame particles are never linked: the
-     photo frame stays a clean dotted band, and no stray
-     threads ever bridge the figure and the frame. The web
-     is deliberately sparse (short reach, low alpha) so a
+     constellation, and FRAME neighbours are joined along
+     their own photo ring (see the frame pass below), so
+     each ring reads as one connected loop. No link ever
+     bridges the figure and the frame, and no link ever
+     bridges the two rings of one photo.
+     ONE SETTING FOR EVERY FIGURE (?v=50, the </> style):
+     reach 50px, lineWidth 1.6px, linkMul 1.0 — the old
+     per-figure reaches and weights (card 15, network 38,
+     book 19, globe 38 with a 1.35 boost and per-pair
+     widths, mesh 46, trail 14, cup/peak 17) are gone.
+     Because the dots are sparse, links only join
+     neighbours on the same stroke. The web is
+     deliberately sparse (short reach, low alpha) so a
      dense pool still looks tidy, not tangled. */
   if (!reduced){
-    /* on the mesh screen the link reach is kept a touch
-       SHORT (46px) and the lines a touch THICK: dots link
-       along their own mesh strand or around their own
-       node, never across the open gaps between strands,
-       so the mesh reads as distinct linked nodes instead
-       of one solid webbed blob */
-    var isMesh = currentShape==="mesh";
-    /* ALIGNED globe/book link pattern: both figures use
-       the SAME line thickness (1.6) and the SAME link
-       strength (0.85), so their connecting webs read
-       identically; only the figures themselves differ.
-       The BOOK is the one exception in reach and
-       strength: its web stays SHORT (19px) so a link
-       can only join two dots that sit side by side on
-       the same drawn stroke — along the outline or
-       along one text line — and can never reach across
-       a page interior or between two text lines, but
-       within that reach it is drawn BOLD (1.35px,
-       strength 0.70) so the strokes themselves read
-       as firm connected lines. The pages stay empty
-       paper, like the simple open-book line drawing,
-       instead of a dense netted box */
-    var isBook = currentShape==="bookopen";
-    /* the identity card's link web is ON again, but
-       deliberately THINNER and SPARSER than the book's:
-       a shorter reach (15px against the book's 19), a
-       finer line (0.7px against 1.35) and about half
-       the strength (0.35 against 0.70), so a link only
-       joins two dots sitting side by side on the same
-       drawn stroke — along the frame, along the
-       silhouette outline, or along one data line — and
-       the card reads connected and alive without ever
-       tangling into the dense web it had before */
-    var isCard = currentShape==="idcard";
-    /* PEKERJAAN: the network's link web keeps the globe's
-       own reach (38px) so neighbouring dots along a 3D
-       link strand and inside a node ball join up, but the
-       lines themselves stay SLIM (1.15px, strength 0.78):
-       the reader's correction was that the figure's
-       overall size should match the globe, not that its
-       components — balls, dots or lines — should swell.
-       At the globe-sized spread the dots stand far apart,
-       so the reach still cannot bridge the open gaps
-       between separate strands and the web never tangles
-       into a solid blob */
-    var isNetwork = currentShape==="network";
-    /* LARI: the switchback trail's link web stays
-       SHORT (14px), like the book's, but is stitched
-       a touch bolder than before so the now much
-       larger path reads as one firm continuous line
-       from a distance: a link can only join two dots
-       sitting side by side on the same stretch of the
-       path, and can never reach across the gap between
-       two traverses or between the path and its summit
-       flag, which is what would web the switchbacks
-       into one solid tangled blob */
-    var isTrail = currentShape==="trail";
-    /* KOPI: the cup's link web is SHORT and FINE like the
-       book's and the shoe's (17px, 0.8px, strength 0.45) —
-       it used to fall through to the default branch (50px
-       reach, 1.6px, full strength), and on the cup's dense
-       projected surface (dots ~10–25px apart) a 50px reach
-       stitched every dot to a dozen neighbours across the
-       wall, the rim and the steam: thousands of stroke()
-       calls per frame (the Kopi screen's slowness) drawn
-       as one solid orange web that drowned the cup's
-       silhouette entirely (the reader's screenshot: a
-       webbed blob, no cup, no steam). At 17px a link can
-       only join two dots sitting side by side on the same
-       part of the cup, so the dotted surface stays a
-       surface and the outline does the reading. Steam
-       dots are excluded from the web altogether below:
-       smoke is not stitched to the rim. */
+    var LD = 50, LD2 = LD*LD, j, q, ldx, ldy, ld2;
+    ctx.lineWidth = 1.6;
+    var linkMul = 1;
+    /* steam dots never enter the web's grid (see below):
+       no link ever touches a plume dot */
     var isCup = currentShape==="cup";
-    /* HIKING: the summit's link web is SHORT and FINE
-       like the cup's (17px, 0.8px, strength 0.45) — it
-       used to fall through to the default branch (50px
-       reach, 1.6px, full strength), and at that reach
-       the web stitched the dense old fill and the
-       snow-cap clusters into long chords all over the
-       range, the tangle the reader kept flagging,
-       including strands that ran off the right summit.
-       At 17px a link can only join two dots sitting
-       side by side on the same stroke — the skyline, a
-       cap edge, a facet, a ridge line — so the range
-       reads as clean connected linework instead of a
-       knotted web. No other screen's web changes. */
-    var isPeak = currentShape==="peak";
-    var isGlobeBook = currentShape==="globe" || isBook;
-    /* the globe's reach is SHORTER than it was (38, was
-       50): in the dense stacks where its layers overlap,
-       a long reach webbed every clump into a solid knot
-       of lines; at 38 the web still joins neighbours
-       along the coastlines and the graticule, but a
-       dense patch no longer reads as one tangled blob */
-    var LD = isCard ? 15 : (isNetwork ? 38 : (isBook ? 19 : (isGlobeBook ? 38 : (isMesh ? 46 : (isTrail ? 14 : ((isCup || isPeak) ? 17 : (W<680 ? 44 : 50))))))), LD2 = LD*LD, j, q, ldx, ldy, ld2;
-    ctx.lineWidth = isCard ? 0.7 : ((isCup || isPeak) ? 0.8 : (isTrail ? 0.9 : (isNetwork ? 1.15 : (isBook ? 1.35 : (isGlobeBook ? 1.6 : (isMesh ? 2.0 : 1.6))))));
-    var linkMul = isCard ? 0.35 : ((isCup || isPeak) ? 0.45 : (isTrail ? 0.38 : (isNetwork ? 0.78 : (isBook ? 0.70 : (isGlobeBook ? 0.85 : 1)))));
-    /* HERO GLOBE: its connecting lines used to be drawn at
-       the shared faint strength and all but vanished
-       against the dark stage. On the globe only, the link
-       alpha is boosted (x1.6, still capped by the distance
-       falloff) and each link is stroked at its OWN thin
-       width — 0.5, 0.8, 1.1 or 1.4px picked by a fixed
-       hash of the pair, so neighbouring lines alternate
-       between finer and slightly thicker instead of one
-       monotonous weight. No other screen's web changes. */
-    var isGlobe = currentShape==="globe";
-    if (isGlobe) linkMul = 1.35;
     /* spatial grid: linkable particles are bucketed into
        cells one link-reach wide, so each particle is only
        distance-checked against the dots in its own cell
@@ -722,9 +628,8 @@ function draw(now){
        same alpha), but the per-frame cost stays nearly
        flat no matter how dense the figure gets, instead
        of growing with the square of the particle count. */
-    /* the link web now runs on EVERY screen, the card
-       included — on the card it is simply tuned thinner
-       and sparser (see LD, lineWidth and linkMul above) */
+    /* the link web runs on EVERY screen with the one
+       setting above (reach 50, width 1.6, strength 1) */
     var grid = {}, cell, gkey;
     for (i=0;i<parts.length;i++){
       p=parts[i];
@@ -764,7 +669,6 @@ function draw(now){
             ld2 = ldx*ldx + ldy*ldy;
             if (ld2 >= LD2) continue;
             ctx.globalAlpha = (1 - Math.sqrt(ld2)/LD) * 0.38 * linkMul * alphaBase * (p.alphaMul||1) * Math.min(p.fade, q.fade) * Math.min(p.morphAlpha===undefined?1:p.morphAlpha, q.morphAlpha===undefined?1:q.morphAlpha) * Math.min(p.depthA===undefined?1:p.depthA, q.depthA===undefined?1:q.depthA);
-            if (isGlobe) ctx.lineWidth = 0.5 + ((i*13 + j*7) % 4) * 0.3;
             ctx.strokeStyle = p.c;
             ctx.beginPath();
             ctx.moveTo(p.rx, p.ry);
@@ -775,14 +679,84 @@ function draw(now){
         }
       }
     }
+    /* FRAME RING LINKS (?v=50, the </> style): the two
+       rings around each photo are linked along their own
+       ring with the same unified setting (reach 50,
+       width 1.6, strength 1), so each ring reads as one
+       connected loop. Links only ever join two dots on
+       the SAME ring of the SAME photo: the pass buckets
+       frame dots by (photo, ring) first, and a pair from
+       different buckets is never even distance-checked,
+       so no thread can bridge the inner and outer rings
+       or reach from a ring to the figure. Ring dots sit
+       ~10px apart along the ring, so at a 50px reach each
+       dot links to its few neighbours along the ring and
+       the ring draws as a thin continuous line. A second
+       guard measures the pair's distance ALONG the ring
+       (from the dots' fixed fractions of the perimeter):
+       two dots on opposite sides of a small photo can sit
+       within 50px straight across it, but their along-ring
+       distance is half the perimeter, so they never link
+       across the photo itself. */
+    var frameGroups = {};
+    for (i=0;i<parts.length;i++){
+      p=parts[i];
+      if (p.role!=="frame" || (p.fade||0)<0.05 || (p.morphAlpha!==undefined && p.morphAlpha<0.05)) continue;
+      var fgk = p.fRect + "_" + p.fRing;
+      (frameGroups[fgk] || (frameGroups[fgk]=[])).push(i);
+    }
+    var fgName;
+    for (fgName in frameGroups){
+      var fIdx = frameGroups[fgName], fGrid = {};
+      var fFirst = parts[fIdx[0]], fRc = rects[fFirst.fRect];
+      var fPer = (fRc && fRc.width >= 40) ? 2*((fRc.width+fFirst.fPad*2)+(fRc.height+fFirst.fPad*2)) : 0;
+      for (var fi2=0; fi2<fIdx.length; fi2++){
+        var fp2 = parts[fIdx[fi2]];
+        var fk2 = Math.floor(fp2.rx/LD) + "," + Math.floor(fp2.ry/LD);
+        (fGrid[fk2] || (fGrid[fk2]=[])).push(fIdx[fi2]);
+      }
+      for (var fi3=0; fi3<fIdx.length; fi3++){
+        var fp3 = parts[fIdx[fi3]];
+        var fcx = Math.floor(fp3.rx/LD), fcy = Math.floor(fp3.ry/LD), fgx, fgy, fci;
+        var fBudget = 5;
+        for (fgx=fcx-1; fgx<=fcx+1 && fBudget>0; fgx++){
+          for (fgy=fcy-1; fgy<=fcy+1 && fBudget>0; fgy++){
+            var fCell = fGrid[fgx+","+fgy];
+            if (!fCell) continue;
+            for (fci=0; fci<fCell.length && fBudget>0; fci++){
+              var fj = fCell[fci];
+              if (fj<=fIdx[fi3]) continue;
+              var fq = parts[fj];
+              var fdx = fp3.rx-fq.rx; if (fdx>LD || fdx<-LD) continue;
+              var fdy = fp3.ry-fq.ry; if (fdy>LD || fdy<-LD) continue;
+              var fd2 = fdx*fdx + fdy*fdy;
+              if (fd2 >= LD2) continue;
+              /* along-ring guard: never link across the photo */
+              if (fPer){
+                var fdf = Math.abs(fp3.fFrac - fq.fFrac);
+                if (fdf > 0.5) fdf = 1 - fdf;
+                if (fdf*fPer > LD) continue;
+              }
+              ctx.globalAlpha = (1 - Math.sqrt(fd2)/LD) * 0.38 * linkMul * alphaBase * (fp3.alphaMul||1) * Math.min(fp3.fade, fq.fade) * Math.min(fp3.morphAlpha===undefined?1:fp3.morphAlpha, fq.morphAlpha===undefined?1:fq.morphAlpha);
+              ctx.strokeStyle = fp3.c;
+              ctx.beginPath();
+              ctx.moveTo(fp3.rx, fp3.ry);
+              ctx.lineTo(fq.rx, fq.ry);
+              ctx.stroke();
+              fBudget--;
+            }
+          }
+        }
+      }
+    }
     /* cursor threads: fine lines from the pointer to the
        FIGURE particles it is stirring, so the interaction
        is visible, not just felt. Frame particles are
        excluded: threads from a pointer resting below a
        photo to the ring dots along its bottom edge used
        to fan out into a stray cone of lines under the
-       photo — the frame now stays a clean dotted band,
-       exactly as the link web above already keeps it */
+       photo — the frame keeps its rings linked only
+       along themselves, never fanned out to the pointer */
     if (pointer.active){
       var CD = 170, CD2 = CD*CD, cdx, cdy, cd2;
       for (i=0;i<parts.length;i++){
@@ -837,23 +811,13 @@ function draw(now){
        survivor; birthing particles start equally small
        behind their donor and grow as they fade in */
     var shrink = (p.targetFade===0 || p.birthing) ? (0.3 + 0.7*p.fade) : 1;
-    /* frame dots are drawn a touch larger than figure dots
-       so the double ring around each photo reads boldly.
-       Mesh figure dots are drawn larger again, so the
-       nodes and strands read boldly at a glance. */
-    /* dot size: the globe's dots take a 1.25 multiplier
-       and the BOOK now takes 1.28 — its dots are also
-       assigned bigger at birth with per-stroke size
-       factors (see morph.js and bookData's sz), so the
-       cover and page outlines, the text lines and the
-       gold spine read as bold dotted strokes that hold
-       the top-right of the screen, while the page
-       interiors (sz 0.85) stay light cream paper */
-    /* the trail's dots used to draw 1.30x, which made
-       its lines read chunky next to the thin </> (1.0);
-       since ?v=49 the trail draws at the same 1.0 as
-       the code symbol, so its thin outline stays thin */
-    var roleMul = p.role==="frame" ? 0.85 : (currentShape==="globe" ? 1.25 : (currentShape==="mesh" ? 1.35 : (currentShape==="bookopen" ? 1.28 : (currentShape==="network" ? 1.15 : (currentShape==="idcard" ? 1.12 : 1)))));
+    /* dot size (?v=50, the </> style): roleMul 1.0 for
+       every particle — figure and frame alike, on every
+       screen. The old enlargements (globe 1.25, mesh
+       1.35, book 1.28, network 1.15, card 1.12, frame
+       0.85) are gone, so every dot draws at the same
+       scale as the code symbol's. */
+    var roleMul = 1;
     ctx.globalAlpha = Math.min(1, alphaBase * (p.alphaMul||1) * p.fade * (p.morphAlpha===undefined?1:p.morphAlpha) * depthA * (1 + (p.near||0)*.45));
     ctx.fillStyle = p.c;
     var baseR = p.s*pulse*swell*shrink*roleMul*(p.depthS||1);

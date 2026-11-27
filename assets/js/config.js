@@ -52,12 +52,26 @@ function visibleRect(el){
    the real photo perimeters. setShape recomputes COUNT
    for every screen, so a screen can end up well above or
    well below 750 depending on what it shows. */
-var FIG_NEED = {globe:700, orb:420, mesh:820, bookopen:640, idcard:330, network:1120, cup:660, trail:560, peak:500, code:300, mountain:480};
+var FIG_NEED = {globe:700, orb:420, mesh:640, bookopen:640, idcard:330, network:1120, cup:560, trail:240, peak:240, code:300, mountain:480};
 /* trail (Lari): the figure IS one single switchback
-   trail built from particles (see shapeTrail) — 560
-   dots for the one thick climbing path and its summit
+   trail built from particles (see shapeTrail) — 240
+   dots for the one thin climbing path and its summit
    flag, plus the frame dots for the two run photos on
-   top */
+   top. The count dropped from 560 (?v=50): the S-trail
+   was sampled at ~4px spacing, a dense band, and now
+   reads as one thin line at the </> spacing (~18px) */
+/* peak (Hiking): 240, down from 500 (?v=50): the snow
+   caps and rock faces were filled patches at ~5px
+   spacing, a dense band, and now read as sparse
+   patches at the </> spacing; the skyline keeps the
+   larger share */
+/* mesh (Tentang, legacy flat mesh): 640, down from 820
+   (?v=50): a quarter of its dots used to settle into
+   the node discs as clumps; the settle share is cut
+   to 8% below, so the strands read as thin lines */
+/* cup (Kopi): 560, down from 660 (?v=50): a modest
+   thinning of the body surface so it reads as a faint
+   dotted volume at the </> spacing, never a band */
 var COUNT = 750;
 /* HARD CAPS, so no screen can get heavy: the reader asked
    for the Pekerjaan cluster stretched tall and filled
@@ -81,45 +95,34 @@ var MAX_COUNT = 900;
 var MAX_NODES_NETWORK = 42;
 var MAX_LINKS_NETWORK = 120;
 
-/* BOLD PER-SCREEN PALETTES — one family, braver colour.
-   Every screen gets its own palette, but all of them are
-   drawn from ONE warm earth family so the screens still
-   connect: vivid terracotta (#ff5a1f / #ff6b35 / #e64a19),
-   vivid gold (#ffc61f / #ffd23f / #ffca3a), olive green
-   (#8fb339 / #a8c256 / #7fb069), bright leaf green
-   (#8ac926 / #a7c957) and warm cream (#ffe8b0 / #ffedb5 /
-   #fef3d8), plus rich coffee brown-caramel for the cup.
-   All values are deliberately BRIGHTER and more saturated
-   than the old muted ramps (#9c3a15, #7ba7c4 blues, pale
-   gold-olive) so the dots pop with high contrast on the
-   dark stage (#14100a) instead of reading pale. The old
-   steel-blue network / sky-blue peak palettes are gone:
-   they broke the family. Gold is no longer reserved only
-   for hubs — screens whose brief calls for gold now carry
-   it in their general palette too, while globe hubs and
-   routes and the book spine keep the pure GOLD accent.
-   Per screen:
-     globe    (Hero)     terracotta + emas
-     bookopen (Tentang)  terracotta + emas + hijau zaitun
-     idcard   (Biodata)  terracotta + krem + emas
-     network  (Pekerjaan) hijau + emas
-     cup      (Kopi)     coklat + terracotta + krem
-     trail    (Lari)     hijau + terracotta
-     peak     (Hiking)   hijau zaitun + terracotta
-     code     (Keahlian) terracotta + emas
-     orb      (Penutup)  emas + terracotta */
+/* ONE SHARED PALETTE — the </> style, everywhere.
+   Every figure on every screen draws from the SAME
+   five warm colours as the code symbol
+   (#ff6b35, #ffc61f, #e64a19, #ffd23f, #ff8c42):
+   vivid terracotta and vivid gold only. No green,
+   no brown, no cream anywhere — the old per-screen
+   palettes (olive green on trail/peak/network/book,
+   coffee brown and cream on the cup, cream on the
+   card) are gone, so the whole site reads as one
+   consistent faint warm constellation behind the
+   text. The photo frames take their colours from the
+   screen palette, so they follow automatically.
+   Per screen (all identical now):
+     globe, bookopen, idcard, network, cup, trail,
+     peak, code, orb, mesh, mountain — terracotta
+     + emas, the code palette */
 var GOLD = "#ffc61f";
 var palettes = {
-  orb:     ["#ffc61f","#ff6b35","#ffd23f","#ff8a3d","#ffca3a"],
-  globe:   ["#ff4d1c","#ff6b35","#ff8c42","#ffa06e","#ffc61f"],
-  mesh:    ["#ff6b35","#ffc61f","#8fb339","#e64a19","#a8c256"],
-  bookopen:["#ff6b35","#ffc61f","#8fb339","#e64a19","#a8c256"],
-  idcard:  ["#ff6b35","#ffe8b0","#ffc61f","#ff8c42","#fef3d8"],
-  network: ["#ffc61f","#8fb339","#ffe8b0","#ff6b35","#a8c256"],
-  cup:     ["#e06a1e","#ff6b35","#ffe3ae","#c75b26","#f0b26b"],
-  mountain:["#8fb339","#ff6b35","#a8c256","#e64a19","#7fb069"],
-  trail:   ["#7fb069","#ff6b35","#8ac926","#e64a19","#a7c957"],
-  peak:    ["#8fb339","#ff6b35","#a8c256","#e64a19","#6a994e"],
+  orb:     ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  globe:   ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  mesh:    ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  bookopen:["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  idcard:  ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  network: ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  cup:     ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  mountain:["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  trail:   ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
+  peak:    ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
   code:    ["#ff6b35","#ffc61f","#e64a19","#ffd23f","#ff8c42"],
 };
 
@@ -164,7 +167,7 @@ var SHAPE_MIX = {
   idcard:  EVEN_MIX, /* LIVELY CARD: the same five-glyph mix as every other screen — bulat, daimon, kotak, segitiga, bintang — so the card feels alive like the other figures, not a stiff row of plain round dots */
   network: EVEN_MIX,
   cup:     EVEN_MIX,
-  trail:   [[0,62],[1,12],[2,10],[3,8],[4,8]], /* LARI only: mostly plain round dots — the even five-glyph mix turned a drawn figure into confetti and its line drowned; circles keep the switchback path's line clean and thick, the other glyphs only season it */
+  trail:   EVEN_MIX,
   peak:    EVEN_MIX,
   mountain:EVEN_MIX,
   code:    EVEN_MIX

@@ -157,11 +157,12 @@ function setShape(name, instant){
     var nt = (name==="network" && typeof shapeNetworkTargets==="function") ? shapeNetworkTargets() : null;
     /* KOPI / HIKING / KEAHLIAN: the cup, the summit and the
        code symbol also come pre-placed in their own
-       zones (below the hobby text, clear of the
-       paragraph and the photo; the code symbol spans
-       almost the full screen as a background watermark
-       behind the heading, lead and skill rows), so they
-       skip fitTargets for the same reason the network
+       zones (the cup and the summit fill a big zone
+       that now runs behind their paragraph, like the
+       trail's; the code symbol spans almost the full
+       screen as a background watermark behind the
+       heading, lead and skill rows), so they skip
+       fitTargets for the same reason the network
        does. Each returns null when its zone cannot be
        measured, and the generic fitted watermark applies
        there as before. */
@@ -216,67 +217,16 @@ function setShape(name, instant){
         }
       }
     }
-    /* TEXT-AVOIDANCE for the cup and the summit only:
-       the reader asked that NO particle of the cup or
-       the summit sit behind its paragraph. The trail
-       is DELIBERATELY exempt since ?v=49, like the
-       code symbol: its zone now runs behind the Lari
-       paragraph on purpose, so pushing its targets
-       out of the text block would shove the peak back
-       down and undo the enlargement — readability
-       there comes from the text halo in style.css
-       (#hobi h2, .hobby h3/p/.num/.tag2) and the
-       trail's thin sparse dots, not from avoidance.
-       The code symbol is exempt for the same reason
-       it always was: it is a background watermark
-       that spans almost the full screen behind the
-       heading, lead and skill rows, so pushing its
-       targets out of the text blocks would collapse
-       it — readability there comes from its dim alpha
-       (0.35, set below), not from avoidance. As a
-       safety net behind the measured zones (and
-       behind the generic fallback when a zone cannot
-       be measured), every target that falls inside
-       the active screen's text blocks — the hobby
-       body, the headings, the lead — is pushed out
-       along its shortest exit to just outside the
-       block */
-    if (W >= 760 && (name==="cup" || name==="peak")){
-      var secEl = document.querySelector(".screen.active");
-      if (secEl){
-        var textRects = [];
-        var tEls = secEl.querySelectorAll(".hobby .body, h2, .lead");
-        for (var te=0; te<tEls.length; te++){
-          /* HOBBY figures (cup, peak — the trail is
-             exempt since ?v=49): the clamp
-             measures the same SETTLED rects the zone was
-             fitted from (settledRectOf) — a live
-             getBoundingClientRect at activation is
-             inflated ~100px by the entrance transforms
-             and would shove the figure's top down onto
-             the line the inflated block bottom pretends
-             to end at. */
-          var tr = (typeof settledRectOf==="function") ? settledRectOf(tEls[te]) : tEls[te].getBoundingClientRect();
-          if (tr.width >= 40 && tr.height >= 20) textRects.push(tr);
-        }
-        var TM = 12;
-        for (var tt2=0; tt2<figTargets.length; tt2++){
-          var tp2 = figTargets[tt2];
-          for (var tj=0; tj<textRects.length; tj++){
-            var rr3 = textRects[tj];
-            var ex0b = rr3.left - TM, ex1b = rr3.right + TM, ey0b = rr3.top - TM, ey1b = rr3.bottom + TM;
-            if (tp2.x > ex0b && tp2.x < ex1b && tp2.y > ey0b && tp2.y < ey1b){
-              var dLb = tp2.x - ex0b, dRb = ex1b - tp2.x, dTb = tp2.y - ey0b, dBb = ey1b - tp2.y;
-              var dMinB = Math.min(dLb, dRb, dTb, dBb);
-              if (dMinB === dLb) tp2.x = ex0b;
-              else if (dMinB === dRb) tp2.x = ex1b;
-              else if (dMinB === dTb) tp2.y = ey0b;
-              else tp2.y = ey1b;
-            }
-          }
-        }
-      }
-    }
+    /* TEXT-AVOIDANCE: NONE, for any flat figure (?v=50).
+       The cup and the summit used to be pushed out of
+       their paragraph; now they are exempt like the
+       trail (since ?v=49) and the code symbol: their
+       zones run behind the text on purpose, so the
+       figures can grow to fill the screen, and
+       readability comes from the dim alpha (0.35, set
+       below) and the text halo in style.css, not from
+       avoidance. The photo-avoidance clamp above still
+       applies, so no point ever hides behind a photo. */
   }
   planFrames();
   /* live photo rects, for placing frame births */
@@ -470,7 +420,10 @@ function setShape(name, instant){
          screen's pose projects it (Tentang). */
       p.role = "book3d";
       p.bKind = name;
-      p.alphaMul = (W < 760) ? 0.7 : 1;
+      /* DIM (?v=50, the </> style): the book draws at
+         alphaMul 0.35 like every other figure, so it can
+         sit behind the text as a faint constellation */
+      p.alphaMul = 0.35;
       p.depthA = 1; p.depthS = 1;
       p.b3 = book3[fi++ % book3.length];
       /* book dots are assigned BOLD and per-stroke: the
@@ -528,7 +481,8 @@ function setShape(name, instant){
          frame, the silhouette and the three data lines
          still read clearly and never clump */
       p.role = "idcard3d";
-      p.alphaMul = (W < 760) ? 0.7 : 1;
+      /* DIM (?v=50, the </> style): alphaMul 0.35 */
+      p.alphaMul = 0.35;
       p.depthA = 1; p.depthS = 1;
       p.g3 = null; p.b3 = null;
       p.i3 = idcard3[fi++ % idcard3.length];
@@ -561,7 +515,8 @@ function setShape(name, instant){
          right now; the draw loop keeps the target moving
          as the whole volume turns */
       p.role = "network3d";
-      p.alphaMul = (W < 760) ? 0.7 : 1;
+      /* DIM (?v=50, the </> style): alphaMul 0.35 */
+      p.alphaMul = 0.35;
       p.depthA = 1; p.depthS = 1;
       p.g3 = null; p.b3 = null; p.i3 = null;
       p.n3 = network3[fi++ % network3.length];
@@ -589,7 +544,8 @@ function setShape(name, instant){
          projects right now; the draw loop keeps the
          target moving as the cup sways and floats */
       p.role = "cup3d";
-      p.alphaMul = (W < 760) ? 0.7 : 1;
+      /* DIM (?v=50, the </> style): alphaMul 0.35 */
+      p.alphaMul = 0.35;
       p.depthA = 1; p.depthS = 1;
       p.g3 = null; p.b3 = null; p.i3 = null; p.n3 = null;
       /* STRIDE assignment through the whole model, not
@@ -634,7 +590,8 @@ function setShape(name, instant){
          projects right now; the draw loop keeps the
          target moving as the ball turns */
       p.role = "globe3d";
-      p.alphaMul = 1;
+      /* DIM (?v=50, the </> style): alphaMul 0.35 */
+      p.alphaMul = 0.35;
       p.depthA = 1; p.depthS = 1;
       p.g3 = globe3[fi++ % globe3.length];
       /* baked colour from globeData: the shared
@@ -655,18 +612,15 @@ function setShape(name, instant){
         p.x = p.tx; p.y = p.ty;
       }
     } else {
-      /* this one runs to the thematic figure. On phones
-         the stacked layout leaves no empty zone, so figure
-         dots fade back into a watermark there; on desktop
-         they sit in open space at full strength. The code
-         symbol is the exception on every width: it is a
-         full-screen background watermark behind the
-         heading, lead and skill rows, so it always runs
-         dim (alphaMul 0.35, well under the 0.7 stacked
-         watermark) and the text stays clearly readable. */
+      /* this one runs to the thematic figure. EVERY figure
+         on every width runs dim now (?v=50, the </>
+         style): alphaMul 0.35, the same faint watermark
+         the code symbol always had, so every figure can
+         sit behind the text and the text stays clearly
+         readable. The photo frames keep alphaMul 1. */
       p.role = "fig";
       p.g3 = null; p.depthA = 1; p.depthS = 1;
-      p.alphaMul = (name==="code") ? 0.35 : ((W < 760 && name!=="globe" && name!=="orb") ? 0.7 : 1);
+      p.alphaMul = 0.35;
       var t = (figAssign && figAssign[i]!==undefined) ? figTargets[figAssign[i]] : figTargets[fi % figTargets.length];
       fi++;
       p.tx = t.x; p.ty = t.y;

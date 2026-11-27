@@ -29,10 +29,11 @@
    the title and lead and in the strip right of the
    photo (see networkZones), never behind the photo,
    so the hubs and spokes read as a network in open space;
-   the coffee cup and the summit sit in the empty area
-   below the hobby text, clear of both the words and
-   the photos; the trail ridge is the exception among
-   the hobby figures (?v=49) — it fills a bigger zone
+   the coffee cup and the summit fill a big zone that
+   runs behind their paragraph now (?v=50, like the
+   trail), dimmed so the words stay readable, and
+   still never touch a photo; the trail ridge is the
+   exception among the hobby figures (?v=49) — it fills a bigger zone
    that runs behind the Lari paragraph itself, kept
    readable by the text halo, and still never touches
    a photo; the code brackets on Keahlian
@@ -170,10 +171,11 @@ function fitTargets(pts, name){
   } else if (name==="orb"){
     /* the closing orb is parked UP AND RIGHT, away
        from the centred closing text block, and fitted
-       a touch smaller: its hollow rings float in the
-       open top-right of the closing screen instead of
-       piling up behind the heading and paragraph */
-    tw=SG*0.82; th=SG*0.82;
+       almost at the globe's own size (?v=50: SG*0.95,
+       was SG*0.82), so it fills its screen up to
+       behind the closing words like every other
+       figure — dimmed to 0.35, the text stays readable */
+    tw=SG*0.95; th=SG*0.95;
     cx = W*0.76; cy = H*0.30;
     cx = Math.max(tw/2 + 6, Math.min(W - tw/2 - 6, cx));
     cy = Math.max(th/2 + 6, Math.min(H - th/2 - 6, cy));
@@ -261,30 +263,19 @@ function fitTargets(pts, name){
   if (name!=="globe") spread2(out, 6, 3, 2.5);
   return out;
 }
-/* Colour: each screen's particles take their colours
-   from what that screen actually displays, three close
-   shades sampled from its dominant photo and its accent,
-   never an unrelated family and never a rainbow mix.
-   Dark screens (hero globe, closing orb): the light
-   terracotta of the closing tag and headline plus the
-   gold of the backdrop glow, lightened so they read on
-   the near-black ground. Tentang mesh: the page's
-   own terracotta accent, the same colour as its heading
-   accent and the glow in the profile placeholder.
-   Biodata identity card: the sunset amber of its trail photo,
-   orange gold sky over the ridge. Pekerjaan network:
-   the steel blue of the NOC monitor walls in its photo.
-   Kopi cup: the warm browns of the brew and the wooden
-   table in its photo. Trail ridge: the golden-hour
-   gold-olive of the grass and sky in both run photos.
-   Hiking summit: the clear sky blue that fills most of
-   its summit photo, with the blue-grey of its ridges.
-   Keahlian brackets: the terracotta accent that the
-   skill numbers and arrows display on that screen.
-   Because the photo frames are drawn from this same
-   pool, the frame around each photo echoes that photo's
-   own colours. Small dots, no halo, thin lines: calm
-   and pleasant on the cream paper. */
+/* Colour (?v=50, the </> style): EVERY figure on every
+   screen draws from ONE shared warm palette — the code
+   symbol's five colours (#ff6b35, #ffc61f, #e64a19,
+   #ffd23f, #ff8c42), terracotta and gold only. No green,
+   no brown, no cream anywhere: the old per-screen
+   families (olive green, coffee brown, cream pages)
+   are gone, and so are the baked ramps that carried
+   them (gradColor, bookGrad, cupGrad, cardGrad all run
+   the same five warm stops now). Because the photo
+   frames are drawn from this same pool, the frame
+   around each photo wears the same warm constellation.
+   Small dots, no halo, thin lines, dimmed to 0.35:
+   calm and pleasant behind the words. */
 
 /* shape generators: return array of {x,y} in CSS pixels */
 function shapeOrb(){
@@ -345,11 +336,12 @@ function shapeMesh(){
   var out = samplePaths(paths, 0.9);
   /* some dots settle onto the nodes themselves, so each
      junction reads as a knot in the mesh, not just a
-     crossing of two strands — but only a modest share,
-     spread wider than before, so the knots no longer
-     pile into dense clumps on the junctions */
+     crossing of two strands — but only a small share
+     (?v=50: 6%, was 18%), so the knots never pile into
+     dense clumps on the junctions and the strands stay
+     thin like the </> */
   for (i=0;i<out.length;i++){
-    if (Math.random() < 0.18){
+    if (Math.random() < 0.06){
       nd = nodes[(Math.random()*nodes.length)|0];
       out[i] = {x:nd.x + gauss()*9, y:nd.y + gauss()*9};
     }
@@ -620,10 +612,13 @@ function boldMeshPaths(nodes, maxLen){
   });
   return paths;
 }
-/* sample the mesh, then settle about a quarter of the
+/* sample the mesh, then settle a SMALL share of the
    dots INTO the node discs (weighted toward the big
    hubs), so each node reads as a filled chunky disc
-   with a dotted seam, not an empty ring */
+   with a dotted seam, not an empty ring. ?v=50: the
+   share is 8%, was 24% — the old quarter settled into
+   the small discs as dense clumps, and the strands
+   read as bands, not thin lines like the </> */
 function sampleBoldMesh(nodes, maxLen, n, jitter){
   var out = samplePaths(boldMeshPaths(nodes, maxLen), jitter, n);
   var pool = [];
@@ -632,7 +627,7 @@ function sampleBoldMesh(nodes, maxLen, n, jitter){
     for (var k=0;k<c;k++) pool.push(nd);
   });
   for (var i=0;i<out.length;i++){
-    if (Math.random() < 0.24){
+    if (Math.random() < 0.08){
       var nd = pool[(Math.random()*pool.length)|0];
       out[i] = {x: nd.x + gauss()*nd.r*0.34, y: nd.y + gauss()*nd.r*0.34};
     }
@@ -844,10 +839,12 @@ function fitIntoZone(pts, zone, pad){
   }
   return out;
 }
-/* the empty zone under a hobby screen's text block: from
-   the text's own left edge to just left of its photo, and
-   from just below the text block down to above the deck
-   controls. Measured from SETTLED layout rects
+/* the zone a hobby figure fills (?v=50): from 120px left
+   of the text's own left edge to just left of its photo,
+   and from 32px above the text block's top down to above
+   the deck controls — the figure runs behind its own
+   paragraph on purpose, like the Lari trail's zone,
+   dimmed to 0.35 so the words stay readable. Measured from SETTLED layout rects
    (settledRectOf), never from getBoundingClientRect —
    exactly like shapeTrailTargets for Lari (?v=37):
    at setShape time the screen's entrance transform
@@ -874,7 +871,21 @@ function hobbyZone(secId){
   var br = settledRectOf(body);
   var pr = settledRectOf(fig);
   if (br.width < 40 || pr.width < 40) return null;
-  var zone = { x0: br.left, x1: pr.left - 24, y0: br.bottom + 22, y1: H - 80 };
+  var zone = { x0: Math.max(24, br.left - 120), x1: pr.left - 24, y0: br.top - 32, y1: H - 72 };
+  /* (?v=50, the </> style): the zone now starts 32px
+     ABOVE the text block's top and reaches 120px left
+     of the text's own left edge, exactly like the Lari
+     trail's zone — the cup and the summit grow to fill
+     the screen up to behind their paragraph instead of
+     staying small below it. Readability comes from the
+     dim alpha (0.35) and the text halo, and the
+     text-avoidance clamp for these figures is gone
+     (see morph.js), so the enlargement is not pushed
+     back out. The zone still ends 24px before the
+     photo's left edge and 72px above the stage's
+     bottom edge, still clear of the deck controls —
+     and the photo clamp in morph.js (14px) still
+     keeps every dot out from behind a photo. */
   /* the old 210px minimum height made this zone fail on
      ordinary laptop heights, and the figure then fell
      back to the huge centred watermark that covered the
@@ -989,8 +1000,7 @@ function trailPointAt(u){
    fixed share of the pool — triangle, trail, flag,
    start ring — so every part of the figure always
    earns enough dots to read, and everything keeps
-   the screen's green and terracotta palette as
-   before.
+   the screen's warm terracotta-and-gold palette.
    Every trail dot also carries its place along the
    path (fu, 0 at the foot, 1 at the summit): the
    draw loop streams the whole dotted route slowly
@@ -1067,11 +1077,14 @@ function shapeTrail(){
   var startPaths=[
     {arc:{cx:-205, cy:136, rx:11, ry:11, a0:0, a1:6.2832}, w:1.0}
   ];
-  var nFlag = 24, nStart = 15;
-  /* with the ridge and the snow cap gone, their old
-     shares fold into the triangle's outline and the
-     trail, so the pool total is unchanged */
-  var nMount = Math.round(COUNT*0.38);
+  var nFlag = 12, nStart = 8;
+  /* SPARSE (?v=50, the </> style): the triangle outline
+     takes 55% of the pool and the trail the rest, so at
+     FIG_NEED 240 the outline reads at ~18px spacing and
+     the S-trail at ~19px — the old 38% outline / ~62%
+     trail split at 560 dots packed the trail at ~4px,
+     a dense band, not a thin line */
+  var nMount = Math.round(COUNT*0.55);
   var nTrail = Math.max(0, COUNT - nMount - nFlag - nStart);
   /* the silhouette: ONE thin line per edge, like the
      </> strokes — a single narrow band hugging the
@@ -1228,12 +1241,12 @@ function shapeTrailTargets(){
    centre, a lower peak on each side, valleys dipping
    between them, straight steep slopes), ONE flat base
    whose dots stand EVENLY spaced on a single straight
-   line, the cream snow caps and rock-face facets
-   (#fef3d8) filled under and below the peaks like the
-   reference's white cuts, and the terracotta ridge
+   line, the gold snow caps and rock-face facets
+   (#ffd23f) filled under and below the peaks like the
+   reference's gold cuts, and the terracotta ridge
    lines between them. Drawn in local coordinates (600
    wide, 290 tall) and fitted whole into the measured
-   empty zone below the Hiking text by
+   zone behind and below the Hiking text by
    shapePeakTargets, big enough to fill that zone.
    Every sampled point still passes clampRange, so no
    dot can sit outside the range's own outline */
@@ -1258,7 +1271,7 @@ function shapePeak(){
   /* snow caps: FILLED jagged caps under all three
      peaks, not a zigzag line — each one a polygon with
      the summit as its tip and a toothed lower edge, so
-     the cream reads as snow sitting on the peak, as in
+     the gold reads as snow sitting on the peak, as in
      the reference. Every vertex was checked against
      yTop below: each cap stays inside its own slopes */
   var SNOW=[
@@ -1266,7 +1279,7 @@ function shapePeak(){
     [[-200,-70],[-222,-20],[-212,-40],[-200,-54],[-188,-40],[-178,-20]],
     [[200,-70],[178,-20],[188,-40],[200,-54],[212,-40],[222,-20]]
   ];
-  /* rock faces: FILLED angular cream diamonds cutting
+  /* rock faces: FILLED angular gold diamonds cutting
      into the silhouette on the slopes, the white facet
      shapes of the reference — one on each side of the
      main peak, one on each side peak, all strictly
@@ -1277,7 +1290,7 @@ function shapePeak(){
     [[-186,-28],[-158,2],[-172,38],[-196,12]],
     [[186,-28],[196,12],[172,38],[158,2]]
   ];
-  /* terracotta accents kept between the cream facets:
+  /* terracotta accents kept between the gold facets:
      ridge lines falling from the main peak and out of
      the two valleys, pinned to terracotta */
   var ridgePaths=[
@@ -1353,17 +1366,17 @@ function shapePeak(){
     }
     return out;
   }
-  /* fixed shares of the same COUNT pool, the deleted
-     fill's 38% folded into the skyline and the facets:
-     the skyline plus the base 44% (a crisp core plus a
+  /* SPARSE shares (?v=50, the </> style): the dense
+     fills are cut back so no part is a dense band —
+     the skyline plus the base 58% (a crisp core plus a
      narrow shoulder on the skyline, like the trail
      figure, and an evenly spaced row on the base), the
-     cream snow caps 16%, the cream rock faces 24%, the
-     terracotta ridges the rest (16%) — the total stays
-     exactly COUNT (750) */
-  var nEdge = Math.round(COUNT*0.44);
-  var nSnow = Math.round(COUNT*0.16);
-  var nFacet = Math.round(COUNT*0.24);
+     gold snow caps 10%, the gold rock faces 12%, the
+     terracotta ridges the rest (~20%). At FIG_NEED 240
+     the skyline reads at ~16px spacing, like the </> */
+  var nEdge = Math.round(COUNT*0.58);
+  var nSnow = Math.round(COUNT*0.10);
+  var nFacet = Math.round(COUNT*0.12);
   var nRidge = Math.max(0, COUNT - nEdge - nSnow - nFacet);
   /* the base: a fixed slice of the edge share, its dots
      placed one per even cell along the straight base
@@ -1386,11 +1399,11 @@ function shapePeak(){
   }
   var snow = [];
   SNOW.forEach(function(cap, ci){
-    snow = snow.concat(sampleFill(cap, Math.round(nSnow/SNOW.length) + (ci===0 ? nSnow - Math.round(nSnow/SNOW.length)*SNOW.length : 0), "#fef3d8"));
+    snow = snow.concat(sampleFill(cap, Math.round(nSnow/SNOW.length) + (ci===0 ? nSnow - Math.round(nSnow/SNOW.length)*SNOW.length : 0), "#ffd23f"));
   });
   var facet = [];
   FACETS.forEach(function(f, fi){
-    facet = facet.concat(sampleFill(f, Math.round(nFacet/FACETS.length) + (fi===0 ? nFacet - Math.round(nFacet/FACETS.length)*FACETS.length : 0), "#fef3d8"));
+    facet = facet.concat(sampleFill(f, Math.round(nFacet/FACETS.length) + (fi===0 ? nFacet - Math.round(nFacet/FACETS.length)*FACETS.length : 0), "#ffd23f"));
   });
   var ridge = samplePaths(ridgePaths, 1.0, nRidge);
   ridge.forEach(clampRange);
@@ -1628,10 +1641,9 @@ function projectGlobe(v){
    that, so the pages read as curved volume, not flat
    shapes. KONTRAS: the cover outline and the spine are
    drawn in the darkest shade, the page interiors in
-   the lightest, and the text lines in a dark brown
-   against those light pages, so the silhouette and
-   the writing read at a glance against the cream
-   paper behind. The cover also carries an underside
+   the lightest, and the text lines in gold against
+   those light pages, so the silhouette and the
+   writing read at a glance against the dark stage. The cover also carries an underside
    offset, a real thickness that shows as the book
    sways, and the ribbon bookmark hangs below the
    spine, in the spine's own pure gold. */
@@ -1779,9 +1791,9 @@ function projectBook(v){ return projectBookPose(v, bookFrame()); }
    light warm shade of a page belly catching light */
 function gradColor(g){
   /* BOLD Hero ramp: vivid terracotta running to a gold-lit
-     highlight, brighter at every stop than the old ramp so
-     the globe pops on the dark stage (terracotta + emas) */
-  var stops = [[0,"#9c2f0a"],[0.35,"#e64a19"],[0.62,"#ff6b35"],[0.85,"#ff9a5c"],[1,"#ffd27a"]];
+     highlight — the same five warm stops as the shared
+     palette (?v=50), terracotta and gold only */
+  var stops = [[0,"#e64a19"],[0.35,"#ff6b35"],[0.62,"#ff8c42"],[0.85,"#ffc61f"],[1,"#ffd23f"]];
   if (g < 0) g = 0; if (g > 1) g = 1;
   var a = stops[0], b = stops[stops.length-1], i;
   for (i=0;i<stops.length-1;i++){ if (g >= stops[i][0] && g <= stops[i+1][0]){ a = stops[i]; b = stops[i+1]; break; } }
@@ -1793,23 +1805,20 @@ function gradColor(g){
   return "rgb("+r+","+gg+","+bb+")";
 }
 /* the BOOK's own ramp, tuned to the page it sits on:
-   the cover end is a deep, saturated terracotta
-   (#7a2006, the pekat sibling of the site's own
-   --terra-deep #9c3a15 and --terra #c2491d) — never
-   the faded near-black brown it used to start from —
+   the cover end is a deep, saturated terracotta,
    warming through the site's terracotta accents and
-   ending in the warm cream of the pages (#fef3d8),
-   so cover and pages contrast hard against each
-   other while both stay in the site's own family:
-   terracotta cover, cream pages, and the gold spine
-   (GOLD, kept out of this ramp) between them */
+   ending in the warm gold of the pages, so cover and
+   pages contrast hard against each other while both
+   stay in the site's own family: terracotta cover,
+   gold pages, and the gold spine (GOLD, kept out of
+   this ramp) between them */
 function bookGrad(g){
   /* BOLD Tentang ramp: vivid terracotta warming to a
-     gold-cream page highlight, brighter at every stop;
-     olive and pure gold enter the book separately (ribbon
-     in olive (the spine's fold shadow), spine seam
-     and the ribbon in GOLD) */
-  var stops = [[0,"#b83a12"],[0.28,"#e64a19"],[0.52,"#ff7b3a"],[0.76,"#ffb26b"],[1,"#fff0c2"]];
+     gold highlight — the same five warm stops as the
+     shared palette (?v=50), terracotta and gold only;
+     olive and cream are gone, the spine seam and the
+     ribbon stay GOLD */
+  var stops = [[0,"#e64a19"],[0.28,"#ff6b35"],[0.52,"#ff8c42"],[0.76,"#ffc61f"],[1,"#ffd23f"]];
   if (g < 0) g = 0; if (g > 1) g = 1;
   var a = stops[0], b = stops[stops.length-1], i;
   for (i=0;i<stops.length-1;i++){ if (g >= stops[i][0] && g <= stops[i+1][0]){ a = stops[i]; b = stops[i+1]; break; } }
@@ -1930,9 +1939,9 @@ function bookData(){
   tracePage(-1, 0, 0.20, false, Math.round(COUNT*0.115), 1.4);
   tracePage(1, 0, 0.20, false, Math.round(COUNT*0.115), 1.4);
   /* --- page interiors: only a whisper of dots inside
-     each page, graded to the warm-cream end of the
+     each page, graded to the gold end of the
      ramp (0.80..1.00) so the page surface itself
-     reads krem hangat against the terracotta cover,
+     reads warm gold against the terracotta cover,
      and the pages stay near-empty paper like the line
      drawing — the outline and the text lines alone
      carry the figure --- */
@@ -1942,7 +1951,7 @@ function bookData(){
     var g = 0.80 + 0.20*Math.sin(u*Math.PI*0.78) - Math.abs(v)*0.04;
     push(pagePoint(side, u, v), bookGrad(g), false, u, false, 0.85);
   }
-  /* --- text lines: dark brown on the light pages
+  /* --- text lines: gold on the light pages
      (kontras), each line following the page curve.
      Flagged txt: in a morph these particles trail the
      cover and page particles and land last, so the
@@ -1971,15 +1980,15 @@ function bookData(){
      clumps (mruyel) that random sampling produced.
      Far fewer dots than before (9 per line, 54 in all,
      against a 0.235 share of the pool) and a touch
-     smaller (sz 1.35), in the same bright warm cream
-     (#ffe2ae) that reads as print on the dark page */
+     smaller (sz 1.35), in the same bright gold
+     (#ffd23f) that reads as print on the dark page */
   var TXT_U0 = 0.24, TXT_U1 = 0.74, TXT_PER = 9, li2, n2;
   for (side=-1; side<=1; side+=2){
     for (li2=0; li2<lineV.length; li2++){
       for (n2=0; n2<TXT_PER; n2++){
         u = TXT_U0 + (n2 + 0.5)/TXT_PER*(TXT_U1 - TXT_U0) + gauss()*0.005;
         v = lineV[li2] + gauss()*0.005;
-        push(pagePoint(side, u, v), "#ffedb5", false, u, true, 1.35);
+        push(pagePoint(side, u, v), "#ffd23f", false, u, true, 1.35);
       }
     }
   }
@@ -2012,10 +2021,9 @@ function bookData(){
   for (k=0;k<Math.round(COUNT*0.035);k++){
     v = Math.random()*2 - 1;
     side = Math.random() < 0.5 ? -1 : 1;
-    /* fold shadow now in deep olive (#5f7326), so the book
-       visibly carries its third colour, hijau zaitun,
+    /* fold shadow now in deep terracotta (#e64a19),
        flanking the gold seam */
-    push({x:side*0.135, y:-0.01 + v*0.45, z:-0.035}, "#5f7326", false, 0, false, 1.3);
+    push({x:side*0.135, y:-0.01 + v*0.45, z:-0.035}, "#e64a19", false, 0, false, 1.3);
   }
   /* --- ribbon bookmark: a THIN, STRAIGHT ribbon
      hanging from the centre spine below the book, in
@@ -2026,7 +2034,7 @@ function bookData(){
      three ways at once: its dots were thrown at random
      inside a wide band (±0.056, as wide as the whole
      gold spine), so they piled into a shapeless clump;
-     its olive greens clashed with the book; and its
+     its old greens clashed with the book; and its
      mixed glyphs at mixed sizes swelled unevenly.
      This one is a fixed lattice, laid out dot by dot
      with NO randomness at all: two straight columns
@@ -2064,7 +2072,7 @@ function bookData(){
      slot, at the middle line's height */
   for (k=0;k<7;k++){
     u = 0.26 + (k + 0.5)/7*0.46 + gauss()*0.005; v = lineV[1] + gauss()*0.005;
-    push(pagePoint(1, u, v), "#ffedb5", true, u, true, 1.35);
+    push(pagePoint(1, u, v), "#ffd23f", true, u, true, 1.35);
   }
   /* top up along the OUTLINES, TEXT LINES and SPINE
      only — never with interior fill: any remaining
@@ -2097,7 +2105,7 @@ function bookData(){
       v = lineV[(Math.random()*lineV.length)|0] + gauss()*0.005;
       u = TXT_U0 + ((txtTop*0.61803)%1)*(TXT_U1 - TXT_U0);
       txtTop++;
-      push(pagePoint(side, u, v), "#ffedb5", false, u, true, 1.35);
+      push(pagePoint(side, u, v), "#ffd23f", false, u, true, 1.35);
     } else {
       /* a point on the widened gold spine band or its shadow lines */
       v = Math.random()*2 - 1;
@@ -2138,7 +2146,7 @@ function bookData(){
    layers only piled the strokes up.
    Colours stay graded as on the book: the frame and the
    base bar in the deepest terracotta, the silhouette in
-   light terracotta, the data lines in bright warm cream
+   light terracotta, the data lines in bright gold
    and the clips in a calm muted gold, so the person and
    the writing read at a glance on the dark ground. The
    pose still floats and sways gently as one rigid
@@ -2162,9 +2170,8 @@ var idcard3 = null;
    balls smaller and dimmer, with a gentle perspective
    swell, so the cluster reads as a ball of network,
    not a flat diagram. Colours stay in the site's warm
-   family (the network palette: gold, olive, cream,
-   terracotta) — only the FORM is borrowed from the
-   blue reference, not its cold palette. */
+   family (the network palette: terracotta and gold) —
+   only the FORM is borrowed from the reference. */
 var network3 = null;
 var networkRot = 0;
 var networkFrameCache = null, networkFrameStamp = -1;
@@ -2345,7 +2352,7 @@ function networkData(){
   function nodeColor(nd, idx){ return nd.tier === 3 ? GOLD : pal[idx % pal.length]; }
   var out = [];
   /* --- link strands: about half the pool runs along the
-     3D links, hub links sampled denser, in pale cream so
+     3D links, hub links sampled denser, in pale gold so
      the strands read as thin connectors behind the balls --- */
   var linkPool = [];
   links.forEach(function(l){
@@ -2367,7 +2374,7 @@ function networkData(){
       x: na.x + (nb.x - na.x)*tt + gauss()*0.018,
       y: na.y + (nb.y - na.y)*tt + gauss()*0.018,
       z: na.z + (nb.z - na.z)*tt + gauss()*0.018,
-      c: Math.random() < 0.72 ? "#e8dcc0" : pal[(Math.random()*pal.length)|0],
+      c: Math.random() < 0.72 ? "#ffd23f" : pal[(Math.random()*pal.length)|0],
       sz: 1.02
     });
   }
@@ -2470,12 +2477,11 @@ function networkData(){
    the words stay readable. The cup is therefore sized
    like the hero globe and centred in the left half of
    the Kopi screen, passing behind the text block; its
-   palette stays in DEEP browns and terracotta — darker
-   than the cream text (#f3efe4) everywhere except the
-   thin steam wisps — and the Kopi text carries a dark
-   halo in CSS, so cream words on the dark-dotted cup
-   stay crisp. No text-avoidance clamp applies to this
-   figure any more. */
+   palette stays in deep terracotta and gold, dimmed to
+   0.35 like every other figure — and the Kopi text
+   carries a dark halo in CSS, so the words stay crisp
+   over the faint dotted cup. No text-avoidance clamp
+   applies to this figure any more. */
 var cup3 = null;
 function cupFrame(){
   var gf = (typeof globeFrame === "function") ? globeFrame() : { cx: W*0.71, cy: H*0.40, R: Math.min(W, H)*0.37 };
@@ -2488,13 +2494,13 @@ function cupFrame(){
     ? { cx: W/2, cy: H*0.50, S: gf.R / 1.42 }
     : { cx: W*0.315, cy: H*0.64, S: gf.R / 1.42 };
 }
-/* the CUP's own ramp: deep coffee brown in the shaded
-   places, warming through terracotta and caramel to a
-   cream-lit highlight — every stop darker than the
-   cream text except the very top highlight, so the
-   figure contrasts with the words passing over it */
+/* the CUP's own ramp: deep terracotta in the shaded
+   places, warming through terracotta and gold to a
+   gold-lit highlight — the same five warm stops as the
+   shared palette (?v=50), so the figure contrasts with
+   the words passing over it */
 function cupGrad(g){
-  var stops = [[0,"#6e2707"],[0.30,"#a8430f"],[0.55,"#d95d1e"],[0.80,"#f0944a"],[1,"#ffcf8f"]];
+  var stops = [[0,"#e64a19"],[0.30,"#ff6b35"],[0.55,"#ff8c42"],[0.80,"#ffc61f"],[1,"#ffd23f"]];
   if (g < 0) g = 0; if (g > 1) g = 1;
   var a = stops[0], b = stops[stops.length-1], i;
   for (i=0;i<stops.length-1;i++){ if (g >= stops[i][0] && g <= stops[i+1][0]){ a = stops[i]; b = stops[i+1]; break; } }
@@ -2612,13 +2618,13 @@ function cupData(){
   }
   /* --- coffee surface: the dark brew disc just inside
      the rim, seen as an ellipse through the pitch —
-     deep browns with a lighter swirl, never bright
-     enough to fight the cream text --- */
+     deep terracotta with a lighter swirl, never bright
+     enough to fight the text --- */
   var nCoffee = Math.round(N*0.10);
   for (i=0;i<nCoffee;i++){
     th = Math.random()*6.2832; r = 0.74*Math.sqrt(Math.random());
     var swirl = Math.sin(th*2 + r*6) > 0.25;
-    push(Math.cos(th)*r, 0.245, Math.sin(th)*r, swirl ? "#8a4a1a" : (r < 0.3 ? "#4e2408" : "#67300e"), 0.95);
+    push(Math.cos(th)*r, 0.245, Math.sin(th)*r, swirl ? "#ff8c42" : (r < 0.3 ? "#e64a19" : "#ff6b35"), 0.95);
   }
   /* --- handle: a closed loop standing off the body's
      right side — an outer ellipse (its left edge lands
@@ -2667,16 +2673,16 @@ function cupData(){
      (st) and the wisp phase (ph); projectCupPose then
      loops st upward forever (see there), so the
      plumes continuously rise, curl, swell and dissolve
-     above the rim in the one bright cream — pale smoke
+     above the rim in the one bright gold — pale smoke
      against the dark stage, clearly apart from the
-     deep-brown cup under it --- */
+     deep terracotta cup under it --- */
   var nSteam = Math.round(N*0.24);
   for (i=0;i<nSteam;i++){
     var k = i % 3, bx = -0.34 + k*0.34;
     t = Math.random();
     var plumeW = 0.015 + t*0.11;
     var sox = gauss()*plumeW, soz = gauss()*0.02;
-    var sCol = Math.random() < 0.3 ? "#fff6da" : (Math.random() < 0.25 ? "#f7dcae" : "#ffedb5");
+    var sCol = Math.random() < 0.3 ? "#ffd23f" : (Math.random() < 0.25 ? "#ffc61f" : "#ffd23f");
     push(bx + sox, 0.40 + t*1.02, soz, sCol, 1.05, true, k*2.1);
     var sp = out[out.length-1];
     sp.st = t; sp.bx = bx; sp.bz = soz; sp.ph = k*2.1;
@@ -2829,14 +2835,14 @@ function projectIdCard(v){ return projectIdCardPose(v, idcardFrame()); }
 /* the CARD's own ramp, the same family as the book's:
    deep saturated terracotta at the shaded places,
    warming through the site's terracotta accents and
-   ending in the warm cream of the card face, so frame
+   ending in the warm gold of the card face, so frame
    and face contrast hard against each other while
    both stay in the site's own colours */
 function cardGrad(g){
   /* BOLD Biodata ramp: vivid terracotta warming to bright
-     cream-gold, brighter at every stop (terracotta + krem
-     + emas), still a clean graded family for the card */
-  var stops = [[0,"#b83a12"],[0.28,"#e64a19"],[0.52,"#ff7b3a"],[0.76,"#ffb26b"],[1,"#fff3d0"]];
+     gold — the same five warm stops as the shared
+     palette (?v=50), terracotta and gold only */
+  var stops = [[0,"#e64a19"],[0.28,"#ff6b35"],[0.52,"#ff8c42"],[0.76,"#ffc61f"],[1,"#ffd23f"]];
   if (g < 0) g = 0; if (g > 1) g = 1;
   var a = stops[0], b = stops[stops.length-1], i;
   for (i=0;i<stops.length-1;i++){ if (g >= stops[i][0] && g <= stops[i+1][0]){ a = stops[i]; b = stops[i+1]; break; } }
@@ -2913,7 +2919,7 @@ function idcardData(){
   /* --- the three data lines: three evenly spaced
      heights (0.36 / 0.05 / -0.26, one exact 0.31 rhythm),
      each a SINGLE straight row across the card's right
-     half, in bright warm cream (#ffe2ae), flagged txt
+     half, in bright gold (#ffd23f), flagged txt
      so in a morph they land last, after the card itself
      has formed --- */
   /* FAR-APART lines: the three data lines now stand on
@@ -2933,9 +2939,9 @@ function idcardData(){
      polyline it follows and the dot it lays down */
   var strokes = [
     {pts:outline, closed:true, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(x), c:cardGrad(0)}); }},
-    {pts:headPts, closed:true, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(HX) + 0.03, c:"#ff9a6b", person:true, pin:true}); }},
-    {pts:arcPts, closed:false, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(HX) + 0.03, c:"#ff9a6b", person:true, pin:true}); }},
-    {pts:[[HX-SW,SY],[HX+SW,SY]], closed:false, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(HX) + 0.03, c:"#ff9a6b", person:true, pin:true}); }},
+    {pts:headPts, closed:true, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(HX) + 0.03, c:"#ff8c42", person:true, pin:true}); }},
+    {pts:arcPts, closed:false, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(HX) + 0.03, c:"#ff8c42", person:true, pin:true}); }},
+    {pts:[[HX-SW,SY],[HX+SW,SY]], closed:false, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(HX) + 0.03, c:"#ff8c42", person:true, pin:true}); }},
     {pts:baseBar, closed:true, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:0.02, c:cardGrad(0.04)}); }}
   ];
   [-0.34, 0.34].forEach(function(ccx){
@@ -2943,7 +2949,7 @@ function idcardData(){
     strokes.push({pts:clipRect, closed:true, fn:function(x, y, arr){ push(arr, {x:x, y:y, z:frontZ(ccx) + 0.04, c:CLIPGOLD}); }});
   });
   lineY.forEach(function(ly){
-    strokes.push({pts:[[lineX0,ly],[lineX1,ly]], closed:false, fn:function(x, y, arr){ push(arr, {x:x, y:ly, z:frontZ(0.41) + 0.01, c:"#ffedb5", txt:true}); }});
+    strokes.push({pts:[[lineX0,ly],[lineX1,ly]], closed:false, fn:function(x, y, arr){ push(arr, {x:x, y:ly, z:frontZ(0.41) + 0.01, c:"#ffd23f", txt:true}); }});
   });
   /* ONE spacing for the whole card: each stroke gets a
      dot count proportional to its length at a shared
