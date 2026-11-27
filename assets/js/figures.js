@@ -31,10 +31,14 @@
    so the hubs and spokes read as a network in open space;
    the coffee cup, the trail ridge and the summit sit in
    the empty area below the hobby text, clear of both the
-   words and the photos; the code brackets sit top-right
-   on Keahlian. On phones, where the layout stacks into one
-   column and no zone is truly empty, figures shrink into
-   a faint centred watermark (see alphaMul in setShape). */
+   words and the photos; the code brackets on Keahlian
+   are the exception: they span almost the whole screen
+   as a faint background watermark behind the heading,
+   lead and skill rows (see shapeCodeTargets), dimmed
+   so the text stays readable. On phones, where the
+   layout stacks into one column and no zone is truly
+   empty, figures shrink into a faint centred watermark
+   (see alphaMul in setShape). */
 /* DECLUMP: relaxation passes that push apart any two
    points closer than minD, so dots spread evenly across
    a figure instead of piling into knots where strokes
@@ -202,8 +206,9 @@ function fitTargets(pts, name){
        edge of its screen's measured empty side — the cup,
        ridge and summit sit far LEFT and low, well clear of
        the hobby photos on the right and well below the
-       hobby text above them; the code brackets sit far
-       RIGHT and high, well above the skill rows; the mesh
+       hobby text above them; the code brackets span the
+       whole screen as a background watermark instead
+       (see shapeCodeTargets); the mesh
        and the network fallback sit far RIGHT and high.
        Because consecutive screens park their figures on
        alternating far sides (right, right, left, right,
@@ -221,7 +226,12 @@ function fitTargets(pts, name){
     else if (name==="cup"){ cx = W*0.25; cy = H*0.70; }
     else if (name==="trail"){ cx = W*0.26; cy = H*0.76; }
     else if (name==="peak"){ cx = W*0.25; cy = H*0.74; }
-    else if (name==="code"){ cx = W*0.83; cy = H*0.27; }
+    else if (name==="code"){ /* fallback only (the live
+       pose comes from shapeCodeTargets): the same
+       full-screen background watermark, centred, so a
+       fallback never drops the brackets back into a
+       small top-right box */
+      tw = W*0.94; th = H*0.88; cx = W/2; cy = H*0.50; }
     else { cx = W/2; cy = H*0.48; }
     cx = Math.max(SG/2 + 6, Math.min(W - SG/2 - 6, cx));
     cy = Math.max(SG/2 + 6, Math.min(H - SG/2 - 6, cy));
@@ -1369,60 +1379,54 @@ function shapePeakTargets(){
   if (!zone) return null;
   return fitIntoZone(shapePeak(), zone, 8);
 }
-/* KEAHLIAN WEB: the code brackets < / > in local
-   coordinates (about 400 wide, 250 tall), each bracket
+/* KEAHLIAN WEB: the code symbol < / > in local
+   coordinates (984 wide, 460 tall), left to right:
+   a "<" bracket on the left, a "/" slash in the
+   middle, a ">" bracket on the right. Each glyph is
    drawn as a DOUBLE stroke (a bold main stroke plus a
-   parallel companion 15 units out) so the figure reads
-   big and firm instead of small and thin, then fitted
-   whole into the measured top-right zone of the
-   Keahlian screen by shapeCodeTargets — right of the
-   heading and lead text, above the skill list — so the
-   brackets stand complete in open space: no tip crosses
-   the screen's right edge and no part of them hides
-   behind the skill rows below */
+   parallel companion 32 units out, the same bold
+   treatment the old single ">" wore) so the symbol
+   reads big and firm instead of small and thin.
+   shapeCodeTargets fits it whole into a zone spanning
+   almost the full screen as a BACKGROUND watermark
+   behind the heading, lead and skill rows — the "<"
+   tip lands near the title / left skill rows, the "/"
+   sits in the middle, the ">" lands where the old
+   figure stood on the right — and morph.js draws it
+   dim (alphaMul 0.35) so the text stays clearly
+   readable. No tip crosses the screen edge: the zone
+   itself is inset from the viewport and fitIntoZone
+   pads it a further 10px. Particle count is
+   unchanged: samplePaths defaults to COUNT, which
+   setShape sets from FIG_NEED.code (300 desktop) */
 function shapeCode(){
-  /* ONE single ">" bracket only, exactly as the reader
-     marked it: two straight arms meeting in one firm
-     corner pointing right, drawn as a bold main stroke
-     with one parallel companion stroke so it reads big
-     and unmistakable — no "<", no slash, no scattered
-     diagonal fragments */
   var paths=[
-    {pts:[[-150,-125],[130,0],[-150,125]], w:2.7},
-    {pts:[[-118,-125],[162,0],[-118,125]], w:1.0}
+    /* "<" — tip pointing left, arms to the right */
+    {pts:[[-220,-230],[-460,0],[-220,230]], w:2.7},
+    {pts:[[-252,-230],[-492,0],[-252,230]], w:1.0},
+    /* "/" — bottom-left to top-right */
+    {pts:[[-50,230],[50,-230]], w:2.7},
+    {pts:[[-18,230],[82,-230]], w:1.0},
+    /* ">" — tip pointing right, arms to the left */
+    {pts:[[220,-230],[460,0],[220,230]], w:2.7},
+    {pts:[[252,-230],[492,0],[252,230]], w:1.0}
   ];
   return samplePaths(paths, 1.2);
 }
-var codeEls = null;
 function shapeCodeTargets(){
-  if (W < 760) return null;
   var sec = document.getElementById("keahlian");
   if (!sec) return null;
-  if (!codeEls) codeEls = {
-    h2: sec.querySelector("h2"),
-    lead: sec.querySelector(".lead"),
-    list: sec.querySelector(".skill-list")
-  };
-  if (!codeEls.h2 || !codeEls.list) return null;
-  var lr = codeEls.list.getBoundingClientRect();
-  var hr = codeEls.h2.getBoundingClientRect();
-  if (lr.width < 40 || hr.width < 40) return null;
-  /* the zone is anchored to the RIGHT edge above the
-     skill list: a fixed 330px-wide box whose bottom
-     keeps a generous 74px clear of the list's measured
-     top (the entrance-transform allowance), so the one
-     big ">" stands whole in the open top-right — never
-     cut by the screen edge and never behind a skill
-     row. The old text-measured left edge made this box
-     collapse to nothing on wide headings, which dropped
-     the brackets into the scattered fallback */
-  var zone = {
-    x0: lr.right - 330,
-    x1: lr.right - 4,
-    y0: Math.max(20, hr.top),
-    y1: lr.top - 74
-  };
-  if (zone.y1 - zone.y0 < 140) return null;
+  /* full-screen background zone, inset from the
+     viewport on all four sides: almost the whole
+     screen, behind the text (the particle canvas
+     sits under .inner, and morph.js skips the
+     text-avoidance clamp for "code", so the symbol
+     is allowed to sit behind the heading, lead and
+     skill rows — dimmed, never covering them).
+     No DOM rect is measured, so entrance transforms
+     cannot shrink or shift the zone. */
+  var zone = { x0: 20, x1: W - 20, y0: 12, y1: H - 12 };
+  if (zone.x1 - zone.x0 < 260 || zone.y1 - zone.y0 < 140) return null;
   return fitIntoZone(shapeCode(), zone, 10);
 }
 /* HERO: a detailed dotted globe for the network behind

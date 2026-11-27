@@ -156,13 +156,15 @@ function setShape(name, instant){
        returns null and the normal fitted watermark applies. */
     var nt = (name==="network" && typeof shapeNetworkTargets==="function") ? shapeNetworkTargets() : null;
     /* KOPI / HIKING / KEAHLIAN: the cup, the summit and the
-       code brackets also come pre-placed in their own
-       measured empty zones (below the hobby text, clear of
-       the paragraph and the photo; top-right above the
-       skill list), so they skip fitTargets for the same
-       reason the network does. Each returns null when its
-       zone cannot be measured (phones), and the generic
-       fitted watermark applies there as before. */
+       code symbol also come pre-placed in their own
+       zones (below the hobby text, clear of the
+       paragraph and the photo; the code symbol spans
+       almost the full screen as a background watermark
+       behind the heading, lead and skill rows), so they
+       skip fitTargets for the same reason the network
+       does. Each returns null when its zone cannot be
+       measured, and the generic fitted watermark applies
+       there as before. */
     if (!nt && name==="cup" && typeof shapeCupTargets==="function") nt = shapeCupTargets();
     if (!nt && name==="trail" && typeof shapeTrailTargets==="function") nt = shapeTrailTargets();
     if (!nt && name==="peak" && typeof shapePeakTargets==="function") nt = shapePeakTargets();
@@ -214,22 +216,27 @@ function setShape(name, instant){
         }
       }
     }
-    /* TEXT-AVOIDANCE for the hobby figures and the code
-       bracket: the reader asked that NO particle of the
-       cup, the trail or the summit sit behind its
-       paragraph, and none of the bracket behind the
-       heading or the skill rows. As a safety net behind
-       the measured zones (and behind the generic
-       fallback when a zone cannot be measured), every
-       target that falls inside the active screen's text
-       blocks — the hobby body, the headings, the lead,
-       the skill list — is pushed out along its shortest
-       exit to just outside the block */
-    if (W >= 760 && (name==="cup" || name==="trail" || name==="peak" || name==="code")){
+    /* TEXT-AVOIDANCE for the hobby figures only: the
+       reader asked that NO particle of the cup, the
+       trail or the summit sit behind its paragraph. The
+       code symbol is DELIBERATELY exempt: it is a
+       background watermark that spans almost the full
+       screen behind the heading, lead and skill rows,
+       so pushing its targets out of the text blocks
+       would collapse it — readability there comes from
+       its dim alpha (0.35, set below), not from
+       avoidance. As a safety net behind the measured
+       zones (and behind the generic fallback when a
+       zone cannot be measured), every target that falls
+       inside the active screen's text blocks — the
+       hobby body, the headings, the lead — is pushed
+       out along its shortest exit to just outside the
+       block */
+    if (W >= 760 && (name==="cup" || name==="trail" || name==="peak")){
       var secEl = document.querySelector(".screen.active");
       if (secEl){
         var textRects = [];
-        var tEls = secEl.querySelectorAll(name==="code" ? ".lead, .skill-list" : ".hobby .body, h2, .lead");
+        var tEls = secEl.querySelectorAll(".hobby .body, h2, .lead");
         for (var te=0; te<tEls.length; te++){
           /* HOBBY figures (cup, trail, peak): the clamp
              measures the same SETTLED rects the zone was
@@ -238,10 +245,8 @@ function setShape(name, instant){
              inflated ~100px by the entrance transforms
              and would shove the figure's top down onto
              the line the inflated block bottom pretends
-             to end at. The code bracket keeps the live
-             rect: its screen has no hobby entrance
-             inflation to correct for */
-          var tr = ((name==="trail" || name==="peak" || name==="cup") && typeof settledRectOf==="function") ? settledRectOf(tEls[te]) : tEls[te].getBoundingClientRect();
+             to end at. */
+          var tr = (typeof settledRectOf==="function") ? settledRectOf(tEls[te]) : tEls[te].getBoundingClientRect();
           if (tr.width >= 40 && tr.height >= 20) textRects.push(tr);
         }
         var TM = 12;
@@ -636,10 +641,15 @@ function setShape(name, instant){
       /* this one runs to the thematic figure. On phones
          the stacked layout leaves no empty zone, so figure
          dots fade back into a watermark there; on desktop
-         they sit in open space at full strength. */
+         they sit in open space at full strength. The code
+         symbol is the exception on every width: it is a
+         full-screen background watermark behind the
+         heading, lead and skill rows, so it always runs
+         dim (alphaMul 0.35, well under the 0.7 stacked
+         watermark) and the text stays clearly readable. */
       p.role = "fig";
       p.g3 = null; p.depthA = 1; p.depthS = 1;
-      p.alphaMul = (W < 760 && name!=="globe" && name!=="orb") ? 0.7 : 1;
+      p.alphaMul = (name==="code") ? 0.35 : ((W < 760 && name!=="globe" && name!=="orb") ? 0.7 : 1);
       var t = (figAssign && figAssign[i]!==undefined) ? figTargets[figAssign[i]] : figTargets[fi % figTargets.length];
       fi++;
       p.tx = t.x; p.ty = t.y;
