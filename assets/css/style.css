@@ -524,6 +524,25 @@ h2 .accent{color:var(--terra)}
   #pekerjaan .task-strip{margin-top:24px}
   #pekerjaan .task{padding-top:18px;padding-bottom:10px}
 }
+/* KEAHLIAN FIT (short viewports only): the fixed stack
+   (36px top pad + tag + heading + lead + skill list +
+   92px bottom pad) adds up to 859px, so at viewport
+   heights below ~860px it overflowed by up to 59px and
+   scrolled a little inside the screen. On short desktop
+   viewports only, tighten the vertical spacing a notch
+   so the whole stack fits one screen with no internal
+   scroll. Tall viewports keep the generous spacing
+   above untouched. The 1000px cutoff (not 900px)
+   avoids a cliff: the un-tightened stack is 859px
+   tall, so any cutoff below 859px would still leave
+   viewports just above it scrolling. */
+@media (max-height:1000px) and (min-width:1021px){
+  #keahlian .inner{padding-top:24px;padding-bottom:56px}
+  #keahlian .tag{margin-bottom:12px}
+  #keahlian h2{margin-bottom:12px}
+  #keahlian .skill-list{margin-top:28px}
+  #keahlian .skill-row{padding-top:23px;padding-bottom:23px}
+}
 .work-photo img{width:100%;height:min(440px,54vw);object-fit:cover;border-radius:0}
 .work-photo figcaption{
   display:block;margin-top:18px;padding:4px 0 10px;line-height:1.7;
