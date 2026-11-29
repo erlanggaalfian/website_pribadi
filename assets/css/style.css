@@ -84,13 +84,7 @@ body{
 }
 .deck-btn:hover{background:var(--terra);border-color:var(--terra)}
 .deck-btn:disabled{opacity:.32;cursor:default;background:rgba(20,16,10,.82);border-color:rgba(139,132,113,.45)}
-.deck-hint{
-  position:fixed;left:22px;bottom:30px;z-index:79;
-  font-family:"IBM Plex Mono",monospace;font-size:.64rem;letter-spacing:.22em;text-transform:uppercase;
-  color:#9a927c;pointer-events:none;white-space:nowrap;
-}
-@media (min-width:1021px){.deck-hint{left:calc(var(--rail) + 22px)}}
-@media (max-width:760px){.deck-hint{display:none}.deck-ui{right:14px;bottom:14px;left:auto;justify-content:flex-end}.deck-dots{display:none}.screen .inner{padding-bottom:84px}}
+@media (max-width:760px){.deck-ui{right:14px;bottom:14px;left:auto;justify-content:flex-end}.deck-dots{display:none}.screen .inner{padding-bottom:84px}}
 .hobby-screen .hobby{border-top:0;padding:0;margin:0 !important}
 /* FAR-APART GROUPS (particle-flow-morph, jarak jauh):
    the content groups on every screen stand further

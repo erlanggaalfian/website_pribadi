@@ -10,7 +10,6 @@ var countEl = document.getElementById("deckCount");
 var dotsEl = document.getElementById("deckDots");
 var prevBtn = document.getElementById("deckPrev");
 var nextBtn = document.getElementById("deckNext");
-var hintEl = document.getElementById("deckHint");
 var cur = 0, locked = false;
 /* ONE SCREEN PER GESTURE: gestureLockUntil is stamped by
    every successful goTo (wheel, swipe, keys, buttons and
@@ -75,7 +74,6 @@ function activate(idx){
   if (bar) bar.style.width = ((idx+1)/screens.length*100)+"%";
   prevBtn.disabled = idx===0;
   nextBtn.disabled = idx===screens.length-1;
-  if (hintEl) hintEl.style.opacity = idx===0 ? "1" : "0";
   if (sc.id) history.replaceState(null, "", "#"+sc.id);
 }
 function goTo(idx){
