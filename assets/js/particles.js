@@ -611,11 +611,32 @@ function draw(now){
      Because the dots are sparse, links only join
      neighbours on the same stroke. The web is
      deliberately sparse (short reach, low alpha) so a
-     dense pool still looks tidy, not tangled. */
+     dense pool still looks tidy, not tangled.
+     THE GLOBE IS THE ONE EXCEPTION (?v=51): on the hero
+     globe the neighbours link further and brighter (see
+     isGlobe below), so the ball reads as one connected
+     constellation instead of scattered dots. */
   if (!reduced){
-    var LD = 50, LD2 = LD*LD, j, q, ldx, ldy, ld2;
+    /* GLOBE ONLY (?v=51): the hero globe's neighbours
+       link further and brighter than every other figure
+       (reach 75px instead of 50, strength 2.2 instead of
+       1), so the ball reads as one connected
+       constellation instead of scattered dots. The
+       links were nearly invisible at the unified setting
+       because the alpha is multiplied by the figure's
+       alphaMul 0.35 (max ~0.13, mean ~0.03 in the
+       harness); at 2.2 the max is ~0.29, clearly visible
+       but still thin and elegant at width 1.6. At 75px
+       the reach still cannot bridge the open ocean gaps
+       between separate continents, and the per-particle
+       budget of 5 links still caps the web, so it never
+       knots into a solid web. The Hero screen has no
+       photo, so the frame pass below stays a no-op there
+       and this branch touches nothing else. */
+    var isGlobe = currentShape==="globe";
+    var LD = isGlobe ? 75 : 50, LD2 = LD*LD, j, q, ldx, ldy, ld2;
     ctx.lineWidth = 1.6;
-    var linkMul = 1;
+    var linkMul = isGlobe ? 2.2 : 1;
     /* steam dots never enter the web's grid (see below):
        no link ever touches a plume dot */
     var isCup = currentShape==="cup";
@@ -629,7 +650,9 @@ function draw(now){
        flat no matter how dense the figure gets, instead
        of growing with the square of the particle count. */
     /* the link web runs on EVERY screen with the one
-       setting above (reach 50, width 1.6, strength 1) */
+       setting above (reach 50, width 1.6, strength 1),
+       except the globe, which links further and brighter
+       (reach 75, strength 2.2, see isGlobe above) */
     var grid = {}, cell, gkey;
     for (i=0;i<parts.length;i++){
       p=parts[i];
