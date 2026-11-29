@@ -311,7 +311,6 @@ h2 .accent{color:var(--terra)}
   line-height:1.65;color:#cfc9b8;
 }
 .hero .intro-line b{color:#f3efe4}
-.hero .intro-line b.accent{color:var(--terra)}
 .facts{
   margin-top:64px;border-top:1px solid rgba(243,239,228,.18);
   display:grid;grid-template-columns:repeat(4,1fr);
@@ -332,7 +331,6 @@ h2 .accent{color:var(--terra)}
 .about-cols .story{border-top:2px solid var(--ink);padding-top:26px}
 .about-cols .story p{font-size:1.04rem;line-height:1.75;color:var(--ink-soft);margin:0 0 18px;max-width:54ch}
 .about-cols .story p b{color:var(--ink)}
-.about-cols .story p b.accent{color:var(--terra)}
 .about-cols .story p:first-child{font-size:1.18rem;line-height:1.65;color:var(--ink)}
 .about-cols .story p:last-child{margin-bottom:0}
 .sticker{justify-self:end;width:100%;max-width:300px;animation:stickerfloat 7s ease-in-out infinite alternate}
