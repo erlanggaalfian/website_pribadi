@@ -311,6 +311,7 @@ h2 .accent{color:var(--terra)}
   line-height:1.65;color:#cfc9b8;
 }
 .hero .intro-line b{color:#f3efe4}
+.hero .intro-line b.accent{color:var(--terra)}
 .facts{
   margin-top:64px;border-top:1px solid rgba(243,239,228,.18);
   display:grid;grid-template-columns:repeat(4,1fr);
